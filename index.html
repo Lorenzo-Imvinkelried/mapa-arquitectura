@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Arquitectura</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/diagram.css" />
+  <link rel="stylesheet" href="css/flows.css" />
+  <link rel="stylesheet" href="css/inspectors.css" />
+  <link rel="stylesheet" href="css/infra-view.css" />
+  <link rel="stylesheet" href="css/overlays.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="brand-title">Arquitectura</h1>
+      <span id="brand-subtitle"></span>
+    </div>
+
+    <div id="view-switch" class="segmented" role="group" aria-label="Vista">
+      <button id="view-live" type="button" class="active">Cómo funciona</button>
+      <button id="view-infra" type="button">Infraestructura</button>
+    </div>
+
+    <div class="actions">
+      <button id="toggle-tour" type="button" class="action-btn">▶ Recorrido</button>
+      <button id="toggle-history" type="button" class="action-btn">Historial</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="stage-pane">
+      <div id="live-stage" class="live-stage">
+        <div id="flow-bar" class="flow-bar hidden"></div>
+        <div id="diagram-canvas" class="diagram-canvas">
+          <div id="diagram-grid" class="diagram-grid"></div>
+          <svg id="diagram-arrows" class="diagram-arrows">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7b8ba3"></path>
+              </marker>
+              <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"></path>
+              </marker>
+              <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"></path>
+              </marker>
+              <marker id="arrow-tour" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"></path>
+              </marker>
+              <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"></path>
+              </marker>
+              <marker id="arrow-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"></path>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <div id="tour-bar" class="tour-bar hidden"></div>
+      </div>
+
+      <div id="infra-stage" class="infra-stage hidden"></div>
+    </div>
+
+    <aside id="detail-drawer" class="detail-drawer hidden" aria-live="polite"></aside>
+  </main>
+
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Historial">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="history-title">Historial</h2>
+          <p><span id="history-subtitle"></span> <span class="hist-pill created">+ Nuevo</span> <span class="hist-pill edited">~ Editado</span></p>
+        </div>
+        <button id="history-close" type="button" class="drawer-close" title="Cerrar (Esc)">✕</button>
+      </div>
+      <div id="history-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 1. Datos del proyecto (lo único que cambia al portar a otro repo) -->
+  <script src="data/meta.js"></script>
+  <script src="data/blocks.js"></script>
+  <script src="data/block-files.js"></script>
+  <script src="data/connections.js"></script>
+  <script src="data/edge-contracts.js"></script>
+  <script src="data/flows.js"></script>
+  <script src="data/tour.js"></script>
+  <script src="data/infra.js"></script>
+  <script src="data/history.js"></script>
+
+  <!-- 2. Motor genérico (reutilizable sin cambios en cualquier repositorio) -->
+  <script src="js/state.js"></script>
+  <script src="js/flows.js"></script>
+  <script src="js/inspectors.js"></script>
+  <script src="js/arrows.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/infra-view.js"></script>
+  <script src="js/drawer.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
