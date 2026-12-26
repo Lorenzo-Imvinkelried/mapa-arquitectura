@@ -12,6 +12,7 @@ window.MapaArq.META = {
   liveViewLabel: 'Cómo funciona (en vivo)',
   infraViewLabel: 'Cómo se levanta en local',
   tourButtonLabel: '▶ Recorrer un pedido',
+  uiPreviewButtonLabel: '🖥 Swagger UI',
   historyButtonLabel: 'Historial (12 hitos)',
   historyModalTitle: 'Cómo evolucionó el repositorio',
   historyModalSubtitle: 'Hitos principales desde el commit inicial hasta los últimos ajustes.',
@@ -20,6 +21,7 @@ window.MapaArq.META = {
   flowsLabel: 'Camino / Entrada',
   flowsAllLabel: 'Vista general (todo el sistema)',
   enableFlows: true,
+  enableUiPreview: true,
   enableInfraView: true,
   enableTour: true,
   enableHistory: true
