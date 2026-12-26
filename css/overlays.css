@@ -165,3 +165,36 @@
 .hist-pill { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; padding: 2px 6px; border-radius: var(--r-xs); }
 .hist-pill.created { background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok); }
 .hist-pill.edited { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn); }
+
+/* Tooltip técnico global (hover-intent ~360ms, capa flotante sobria) */
+.sb-sym, .sb-file, .bz-col-pill, .svc-badge, .bz-table strong { cursor: help; }
+.sb-sym:hover, .bz-col-pill:hover { border-color: var(--accent-line); color: var(--text); }
+
+.mapa-tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: 290px;
+  pointer-events: none;
+  background: var(--topbar-bg);
+  color: #f4f4f5;
+  border: 1px solid var(--border-strong);
+  border-left: 2.5px solid var(--accent);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+}
+.mapa-tooltip.open { opacity: 1; transform: translateY(0); }
+.tt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.tt-term { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: #ffffff; word-break: break-word; }
+.tt-kind {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a1a1aa;
+  white-space: nowrap;
+}
+.tt-body { font-size: 0.74rem; line-height: 1.42; color: #d4d4d8; }

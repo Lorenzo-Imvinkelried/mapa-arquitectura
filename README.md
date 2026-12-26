@@ -23,6 +23,7 @@ mapa-arquitectura/
 │   ├── ui-preview-css.js  # CSS fiel del frontend real (aislado en iframe srcdoc)
 │   ├── ui-preview-html.js # HTML interactivo de la UI real con disparadores data-flow
 │   ├── ui-preview.js   # Estados visuales antes/durante/después por flujo y paso
+│   ├── glossary.js     # Tooltips al dejar el cursor sobre funciones, archivos, columnas y badges
 │   ├── tour.js         # Recorrido paso a paso general (opcional)
 │   ├── infra.js        # Vista secuencial de armado y arranque (4 pasos)
 │   └── history.js      # Hitos de evolución (opcional)

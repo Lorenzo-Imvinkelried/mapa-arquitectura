@@ -113,7 +113,18 @@ window.MapaArq.UI_PREVIEW = {
 ```
 Parches admitidos (`patches[]`): `{ sel, text?, html?, value?, addClass?, removeClass?, show?, hide?, attr? }`. `zones[]`: `{ sel, label, blockId?, color?, tone?: ''|'ok'|'ai' }`. Si el proyecto no tiene UI, usar `enableUiPreview: false` y `window.MapaArq.UI_PREVIEW = null`.
 
-## 8. `data/tour.js`, `data/infra.js` y `data/history.js`
+## 8. `data/glossary.js` → `window.MapaArq.GLOSSARY`
+
+Diccionario plano para el tooltip automático con retardo (`~360 ms` de hover en `js/tooltips.js`). Cubre chips de funciones (`.sb-sym`), archivos (`.sb-file`), tablas/columnas BD, badges técnicos (`.svc-badge`) y cualquier elemento con `data-tip`:
+
+```js
+window.MapaArq.GLOSSARY = {
+  'build_rag_prompt': 'Junta los mejores fragmentos con sus citas y tu pregunta para mandarlos a la IA.',
+  'id PK': { kind: 'Columna BD', text: 'Identificador numérico único asignado automáticamente.' }
+};
+```
+
+## 9. `data/tour.js`, `data/infra.js` y `data/history.js`
 
 - `TOUR[]`: `{ step, title, text, nodes[], edges[] }`.
 - `INFRA_VIEW`: `{ banner, stages: [{ step, title, color, kind: 'flow'|'builds'|'boot'|'access', ... }] }`.
