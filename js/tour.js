@@ -114,6 +114,7 @@ window.MapaArq = window.MapaArq || {};
     });
   }
 
+  ns.startTour = startTour;
   ns.toggleTour = toggleTour;
   ns.stopTour = stopTour;
   ns.stepTour = stepTour;

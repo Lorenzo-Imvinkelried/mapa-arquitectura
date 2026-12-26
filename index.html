@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/inspectors.css" />
   <link rel="stylesheet" href="css/infra-view.css" />
   <link rel="stylesheet" href="css/overlays.css" />
+  <link rel="stylesheet" href="css/ui-preview.css" />
+  <link rel="stylesheet" href="css/block-zoom.css" />
 </head>
 <body>
   <header class="topbar">
@@ -24,12 +26,14 @@
     </div>
 
     <div class="actions">
+      <button id="toggle-ui-preview" type="button" class="action-btn hidden">🖥 Interfaz</button>
       <button id="toggle-tour" type="button" class="action-btn">▶ Recorrido</button>
       <button id="toggle-history" type="button" class="action-btn">Historial</button>
     </div>
   </header>
 
   <main class="workspace">
+    <section id="ui-preview-host" class="ui-preview-host hidden" aria-label="Vista previa de interfaz"></section>
     <div class="stage-pane">
       <div id="live-stage" class="live-stage">
         <div id="flow-bar" class="flow-bar hidden"></div>
@@ -58,6 +62,7 @@
             </defs>
           </svg>
         </div>
+        <section id="block-zoom" class="block-zoom hidden" aria-live="polite"></section>
 
         <div id="tour-bar" class="tour-bar hidden"></div>
       </div>
@@ -91,6 +96,9 @@
   <script src="data/tour.js"></script>
   <script src="data/infra.js"></script>
   <script src="data/history.js"></script>
+  <script src="data/ui-preview-css.js"></script>
+  <script src="data/ui-preview-html.js"></script>
+  <script src="data/ui-preview.js"></script>
 
   <!-- 2. Motor genérico (reutilizable sin cambios en cualquier repositorio) -->
   <script src="js/state.js"></script>
@@ -99,9 +107,13 @@
   <script src="js/arrows.js"></script>
   <script src="js/diagram.js"></script>
   <script src="js/infra-view.js"></script>
+  <script src="js/block-zoom.js"></script>
   <script src="js/drawer.js"></script>
   <script src="js/tour.js"></script>
   <script src="js/history.js"></script>
+  <script src="js/ui-preview-bridge.js"></script>
+  <script src="js/ui-preview-regions.js"></script>
+  <script src="js/ui-preview.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -10,10 +10,18 @@ window.MapaArq = window.MapaArq || {};
     selectedEdgeId: null,
     selectedFlowId: null,
     drawerTab: 'app',      // 'app' | 'infra'
+    blockViewMode: 'zoom', // 'zoom' | 'drawer'
     hoveredId: null,
     tourIndex: -1,
     tourPlaying: false,
-    historyOpen: false
+    historyOpen: false,
+    uiPreviewMode: 'closed', // 'closed' | 'modal' | 'split'
+    uiHighlightActions: true,
+    uiShowRegions: true,
+    uiHoverBlocks: null,
+    uiCustomInput: '',
+    uiScreenId: null,
+    uiActivePreset: null
   };
 
   function getBlock(id) {

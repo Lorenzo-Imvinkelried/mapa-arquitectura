@@ -7,6 +7,7 @@ window.MapaArq = window.MapaArq || {};
   const infraBtn = document.getElementById('view-infra');
   const viewSwitchEl = document.getElementById('view-switch');
   const tourBtn = document.getElementById('toggle-tour');
+  const uiPreviewBtn = document.getElementById('toggle-ui-preview');
   const historyBtn = document.getElementById('toggle-history');
   const historyCloseBtn = document.getElementById('history-close');
   const historyModalEl = document.getElementById('history-modal');
@@ -20,6 +21,7 @@ window.MapaArq = window.MapaArq || {};
     liveBtn.textContent = m.liveViewLabel || 'Cómo funciona';
     infraBtn.textContent = m.infraViewLabel || 'Infraestructura';
     tourBtn.textContent = m.tourButtonLabel || '▶ Recorrido';
+    if (uiPreviewBtn) uiPreviewBtn.textContent = m.uiPreviewButtonLabel || '🖥 Interfaz';
     historyBtn.textContent = m.historyButtonLabel || 'Historial';
     document.getElementById('history-title').textContent = m.historyModalTitle || 'Historial';
     document.getElementById('history-subtitle').textContent = m.historyModalSubtitle || '';
@@ -51,6 +53,7 @@ window.MapaArq = window.MapaArq || {};
     ns.renderDrawer();
     ns.renderTourBar();
     ns.renderHistory();
+    if (ns.renderUiPreview) ns.renderUiPreview();
   }
 
   liveBtn.addEventListener('click', () => {
@@ -65,6 +68,7 @@ window.MapaArq = window.MapaArq || {};
   });
 
   tourBtn.addEventListener('click', ns.toggleTour);
+  if (uiPreviewBtn && ns.toggleUiPreview) uiPreviewBtn.addEventListener('click', ns.toggleUiPreview);
 
   historyBtn.addEventListener('click', () => {
     ns.state.historyOpen = !ns.state.historyOpen;
@@ -96,6 +100,8 @@ window.MapaArq = window.MapaArq || {};
       if (ns.state.historyOpen) {
         ns.state.historyOpen = false;
         ns.renderHistory();
+      } else if (ns.state.uiPreviewMode === 'modal' && ns.closeUiPreview) {
+        ns.closeUiPreview();
       } else if (ns.state.selectedId || ns.state.selectedEdgeId) {
         ns.state.selectedId = null;
         ns.state.selectedEdgeId = null;
@@ -104,6 +110,8 @@ window.MapaArq = window.MapaArq || {};
         ns.stopTour();
       } else if (ns.state.selectedFlowId && ns.selectFlow) {
         ns.selectFlow(null);
+      } else if (ns.state.uiPreviewMode === 'split' && ns.closeUiPreview) {
+        ns.closeUiPreview();
       }
     } else if (ns.state.tourIndex >= 0 && event.key === 'ArrowRight') {
       ns.stepTour(1);

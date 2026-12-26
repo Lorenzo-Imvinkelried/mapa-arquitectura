@@ -81,6 +81,7 @@ window.MapaArq = window.MapaArq || {};
       ns.stopTour(true);
     }
     ns.state.selectedFlowId = nextId;
+    ns.state.selectedId = null;
     ns.state.selectedEdgeId = null;
     ns.state.hoveredId = null;
     ns.renderApp();
@@ -118,9 +119,12 @@ window.MapaArq = window.MapaArq || {};
 
     const hasSteps = flow && Array.isArray(flow.steps) && flow.steps.length > 0;
     const tourActive = ns.state.tourIndex >= 0;
+    const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
+    const uiSplitActive = ns.state.uiPreviewMode === 'split';
     const actionsHtml = flow
       ? `
         <div class="flow-actions">
+          ${uiCfg ? `<button type="button" id="flow-ui-btn" class="flow-ui-btn ${uiSplitActive ? 'active' : ''}" title="Ver reacción en la interfaz real">🖥 ${uiSplitActive ? 'Ocultar UI' : 'Ver en UI'}</button>` : ''}
           ${hasSteps ? `<button type="button" id="flow-step-btn" class="flow-step-btn ${tourActive ? 'active' : ''}">${tourActive ? '⏸ Salir paso a paso' : `▶ Paso a paso (${flow.steps.length})`}</button>` : ''}
           <button type="button" id="flow-clear-btn" class="flow-clear-btn" title="Volver a vista general (Esc)">Vista general</button>
         </div>
@@ -140,6 +144,13 @@ window.MapaArq = window.MapaArq || {};
     document.getElementById('flow-select').addEventListener('change', (e) => {
       selectFlow(e.target.value);
     });
+
+    const uiBtn = document.getElementById('flow-ui-btn');
+    if (uiBtn && ns.setUiPreviewMode) {
+      uiBtn.addEventListener('click', () => {
+        ns.setUiPreviewMode(ns.state.uiPreviewMode === 'split' ? 'closed' : 'split');
+      });
+    }
 
     const stepBtn = document.getElementById('flow-step-btn');
     if (stepBtn) {
