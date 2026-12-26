@@ -49,9 +49,9 @@ window.MapaArq.INFRA_VIEW = {
           label: '1° PostgreSQL (:5432) y 3 bases',
           hint: 'Ejecutá scripts/init-databases.sql una única vez',
           members: [
-            { blockId: 'clientes-db',   label: '💾 clientesdb' },
-            { blockId: 'inventario-db', label: '💾 inventariodb' },
-            { blockId: 'pedidos-db',    label: '💾 pedidosdb' }
+            { blockId: 'clientes-db',   label: 'clientesdb' },
+            { blockId: 'inventario-db', label: 'inventariodb' },
+            { blockId: 'pedidos-db',    label: 'pedidosdb' }
           ]
         },
         {
@@ -82,7 +82,7 @@ window.MapaArq.INFRA_VIEW = {
       zones: [
         {
           tone: 'public',
-          title: '🌐 Swagger UI local (3 puertos)',
+          title: 'Swagger UI local (3 puertos)',
           items: [
             { blockId: 'servicio-clientes',   text: 'localhost:8080/swagger-ui.html → Clientes' },
             { blockId: 'servicio-inventario', text: 'localhost:8081/swagger-ui.html → Inventario' },
@@ -91,12 +91,12 @@ window.MapaArq.INFRA_VIEW = {
         },
         {
           tone: 'internal',
-          title: '🔗 Integración HTTP + X-Trace-Id',
+          title: 'Integración HTTP + X-Trace-Id',
           desc: 'RestClient conecta :8080, :8081 y :8082 en localhost propagando X-Trace-Id para correlacionar logs.'
         },
         {
           tone: 'private',
-          title: '🔒 3 bases aisladas (Database per Service)',
+          title: '3 bases aisladas (Database per Service)',
           list: [
             'clientesdb → solo accede Clientes (+ su Batch)',
             'inventariodb → solo accede Inventario',

@@ -9,6 +9,7 @@ window.MapaArq = window.MapaArq || {};
   const tourBtn = document.getElementById('toggle-tour');
   const uiPreviewBtn = document.getElementById('toggle-ui-preview');
   const historyBtn = document.getElementById('toggle-history');
+  const themeBtn = document.getElementById('toggle-theme');
   const historyCloseBtn = document.getElementById('history-close');
   const historyModalEl = document.getElementById('history-modal');
   const diagramCanvasEl = document.getElementById('diagram-canvas');
@@ -20,8 +21,8 @@ window.MapaArq = window.MapaArq || {};
     document.getElementById('brand-subtitle').textContent = m.subtitle || '';
     liveBtn.textContent = m.liveViewLabel || 'Cómo funciona';
     infraBtn.textContent = m.infraViewLabel || 'Infraestructura';
-    tourBtn.textContent = m.tourButtonLabel || '▶ Recorrido';
-    if (uiPreviewBtn) uiPreviewBtn.textContent = m.uiPreviewButtonLabel || '🖥 Interfaz';
+    tourBtn.textContent = m.tourButtonLabel || 'Recorrido';
+    if (uiPreviewBtn) uiPreviewBtn.textContent = m.uiPreviewButtonLabel || 'Interfaz';
     historyBtn.textContent = m.historyButtonLabel || 'Historial';
     document.getElementById('history-title').textContent = m.historyModalTitle || 'Historial';
     document.getElementById('history-subtitle').textContent = m.historyModalSubtitle || '';
@@ -129,6 +130,23 @@ window.MapaArq = window.MapaArq || {};
   window.addEventListener('resize', () => {
     if (ns.state.view === 'live') ns.renderArrows();
   });
+
+  function applyTheme(theme) {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', mode);
+    if (themeBtn) themeBtn.textContent = mode === 'dark' ? 'Claro' : 'Oscuro';
+    try { localStorage.setItem('mapa-arq-theme', mode); } catch (_) {}
+  }
+
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('mapa-arq-theme') || 'dark'; } catch (_) {}
+  applyTheme(savedTheme);
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+    });
+  }
 
   ns.renderApp = renderApp;
   applyMeta();

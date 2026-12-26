@@ -124,8 +124,8 @@ window.MapaArq = window.MapaArq || {};
     const actionsHtml = flow
       ? `
         <div class="flow-actions">
-          ${uiCfg ? `<button type="button" id="flow-ui-btn" class="flow-ui-btn ${uiSplitActive ? 'active' : ''}" title="Ver reacción en la interfaz real">🖥 ${uiSplitActive ? 'Ocultar UI' : 'Ver en UI'}</button>` : ''}
-          ${hasSteps ? `<button type="button" id="flow-step-btn" class="flow-step-btn ${tourActive ? 'active' : ''}">${tourActive ? '⏸ Salir paso a paso' : `▶ Paso a paso (${flow.steps.length})`}</button>` : ''}
+          ${uiCfg ? `<button type="button" id="flow-ui-btn" class="flow-ui-btn ${uiSplitActive ? 'active' : ''}" title="Ver reacción en la interfaz real">${uiSplitActive ? 'Ocultar UI' : 'Ver en UI'}</button>` : ''}
+          ${hasSteps ? `<button type="button" id="flow-step-btn" class="flow-step-btn ${tourActive ? 'active' : ''}">${tourActive ? 'Salir paso a paso' : `Paso a paso (${flow.steps.length})`}</button>` : ''}
           <button type="button" id="flow-clear-btn" class="flow-clear-btn" title="Volver a vista general (Esc)">Vista general</button>
         </div>
       `

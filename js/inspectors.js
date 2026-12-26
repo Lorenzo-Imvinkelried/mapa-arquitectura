@@ -109,7 +109,7 @@ window.MapaArq = window.MapaArq || {};
       : '';
 
     drawerEl.classList.remove('hidden');
-    drawerEl.style.setProperty('--svc-color', '#db2777');
+    drawerEl.style.setProperty('--svc-color', 'var(--accent)');
     drawerEl.innerHTML = `
       <div class="drawer-head">
         <div>

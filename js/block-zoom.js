@@ -34,7 +34,7 @@ window.MapaArq = window.MapaArq || {};
       <article class="sb-card">
         <div class="sb-top">
           <span class="sb-step">${ns.escapeHtml(stepTag)}</span>
-          <span class="sb-file" title="${ns.escapeHtml(item.file || '')}">📄 ${ns.escapeHtml(parsed.fileName)}</span>
+          <span class="sb-file" title="${ns.escapeHtml(item.file || '')}">${ns.escapeHtml(parsed.fileName)}</span>
         </div>
         <div class="sb-title">${ns.escapeHtml(cleanTitle(item.title))}</div>
         ${symsHtml}
@@ -49,7 +49,7 @@ window.MapaArq = window.MapaArq || {};
       const cols = String(t.cols || '').split('·').map((c) => c.trim()).filter(Boolean);
       return `
         <div class="bz-table">
-          <strong>🗄 ${ns.escapeHtml(t.name)}</strong>
+          <strong>${ns.escapeHtml(t.name)}</strong>
           <div class="bz-table-cols">${cols.map((c) => `<span class="bz-col-pill">${ns.escapeHtml(c)}</span>`).join('')}</div>
         </div>`;
     }).join('');
@@ -119,12 +119,12 @@ window.MapaArq = window.MapaArq || {};
           </div>
         </div>
         <div class="bz-head-right">
-          ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">🖥 Abrir interfaz real</button>' : ''}
+          ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Abrir interfaz real →</button>' : ''}
           <div class="bz-tabs">
             <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">${ns.escapeHtml(appLabel)} (${allFiles.app.length})</button>
             <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">${ns.escapeHtml(infraLabel)} (${allFiles.infra.length})</button>
           </div>
-          <button type="button" id="bz-to-drawer" class="bz-mode-btn" title="Ver este bloque como panel al costado del mapa">◫ Panel lateral</button>
+          <button type="button" id="bz-to-drawer" class="bz-mode-btn" title="Ver este bloque como panel al costado del mapa">Panel lateral</button>
         </div>
       </div>
 

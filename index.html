@@ -26,9 +26,10 @@
     </div>
 
     <div class="actions">
-      <button id="toggle-ui-preview" type="button" class="action-btn hidden">🖥 Interfaz</button>
-      <button id="toggle-tour" type="button" class="action-btn">▶ Recorrido</button>
+      <button id="toggle-ui-preview" type="button" class="action-btn hidden">Interfaz</button>
+      <button id="toggle-tour" type="button" class="action-btn">Recorrido</button>
       <button id="toggle-history" type="button" class="action-btn">Historial</button>
+      <button id="toggle-theme" type="button" class="action-btn" title="Cambiar entre tema oscuro y claro">Claro</button>
     </div>
   </header>
 
@@ -41,23 +42,23 @@
           <div id="diagram-grid" class="diagram-grid"></div>
           <svg id="diagram-arrows" class="diagram-arrows">
             <defs>
-              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7b8ba3"></path>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a3a3a3"></path>
               </marker>
-              <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"></path>
+              <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b57d0"></path>
               </marker>
-              <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"></path>
+              <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"></path>
               </marker>
-              <marker id="arrow-tour" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"></path>
+              <marker id="arrow-tour" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#171717"></path>
               </marker>
-              <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"></path>
+              <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b57d0"></path>
               </marker>
-              <marker id="arrow-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"></path>
+              <marker id="arrow-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#171717"></path>
               </marker>
             </defs>
           </svg>

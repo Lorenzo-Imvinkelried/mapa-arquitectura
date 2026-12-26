@@ -88,7 +88,7 @@ window.MapaArq = window.MapaArq || {};
       <div class="tour-controls">
         <div class="tour-dots">${dots}</div>
         <button type="button" id="tour-prev">←</button>
-        <button type="button" id="tour-auto">${ns.state.tourPlaying ? '⏸ Pausar' : '▶ Auto'}</button>
+        <button type="button" id="tour-auto">${ns.state.tourPlaying ? 'Pausar' : 'Auto'}</button>
         <button type="button" id="tour-next">→</button>
         <button type="button" id="tour-close" title="Cerrar recorrido">✕</button>
       </div>

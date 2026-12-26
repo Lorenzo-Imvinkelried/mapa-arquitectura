@@ -8,12 +8,13 @@
 
 .inf-banner {
   flex-shrink: 0;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e3a8a;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 0.81rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+  border-radius: var(--r-sm);
+  padding: 8px 13px;
+  font-size: 0.79rem;
   font-weight: 600;
 }
 
@@ -27,41 +28,41 @@
 
 .inf-step-arrow {
   flex-shrink: 0;
-  width: 24px;
+  width: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: #64748b;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .inf-col {
   flex: 1;
   min-width: 0;
   background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-top: 4px solid var(--st-color, #475569);
-  border-radius: 13px;
-  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-top: 2.5px solid var(--st-color, var(--text));
+  border-radius: var(--r-md);
+  padding: 12px 13px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
   overflow: hidden;
 }
 
 .inf-col-head { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.inf-col-head h2 { margin: 0; font-size: 0.93rem; font-weight: 800; color: var(--text); }
+.inf-col-head h2 { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text); }
 
 .inf-step-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--st-color);
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 800;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-xs);
+  background: var(--st-color, var(--accent));
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -77,15 +78,15 @@
   gap: 6px;
 }
 
-.inf-intro { margin: 0 0 2px; font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+.inf-intro { margin: 0 0 2px; font-size: 0.75rem; color: var(--muted); line-height: 1.38; }
 
 .inf-card,
 .inf-tier,
 .inf-zone {
-  background: #f8fafc;
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -93,93 +94,83 @@
 
 .inf-card-title,
 .inf-tier-title,
-.inf-zone-title { font-size: 0.81rem; font-weight: 800; color: var(--text); }
+.inf-zone-title { font-size: 0.79rem; font-weight: 700; color: var(--text); }
 
 .inf-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.69rem;
-  color: #475569;
-  background: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
   align-self: flex-start;
   padding: 1px 6px;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
 }
 
 .inf-desc,
-.inf-tier-hint { font-size: 0.74rem; color: var(--muted); line-height: 1.34; }
+.inf-tier-hint { font-size: 0.73rem; color: var(--muted); line-height: 1.38; }
 
 .inf-down-arrow {
   text-align: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--st-color);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
   line-height: 1.1;
 }
 
-.inf-build-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-}
+.inf-build-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
 
 .inf-build-btn {
   width: 100%;
   text-align: left;
-  background: #f8fafc;
+  background: var(--surface-2);
   padding: 7px 9px;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 2px;
 }
-.inf-build-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+.inf-build-btn:hover { background: var(--surface); border-color: var(--accent); }
 
 .inf-build-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
 }
 
 .inf-metric {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #166534;
-  background: #dcfce7;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--r-xs);
   white-space: nowrap;
 }
 
 .inf-build-desc { font-size: 0.71rem; color: var(--muted); font-weight: 500; }
+.inf-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.inf-chip { font-size: 0.71rem; padding: 3px 7px; background: var(--surface); }
+.inf-chip:hover { border-color: var(--accent); color: var(--accent); }
 
-.inf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
-.inf-chip { font-size: 0.72rem; padding: 3px 7px; background: #fff; }
-.inf-chip:hover { background: #eff6ff; border-color: #93c5fd; }
+.inf-zone.zone-public   { background: var(--ok-bg); border-color: var(--ok-line); }
+.inf-zone.zone-internal { background: var(--accent-bg); border-color: var(--accent-line); }
+.inf-zone.zone-private  { background: var(--warn-bg); border-color: var(--warn-line); }
 
-.inf-zone.zone-public   { background: #f0fdf4; border-color: #bbf7d0; }
-.inf-zone.zone-internal { background: #eff6ff; border-color: #bfdbfe; }
-.inf-zone.zone-private  { background: #fefce8; border-color: #fde68a; }
+.inf-link-btn { width: 100%; text-align: left; font-size: 0.72rem; padding: 5px 8px; background: var(--surface); }
+.inf-link-btn:hover { border-color: var(--ok); color: var(--ok); }
 
-.inf-link-btn { width: 100%; text-align: left; font-size: 0.73rem; padding: 5px 8px; background: #fff; }
-.inf-link-btn:hover { border-color: #16a34a; background: #f0fdf4; }
-
-.inf-lock-list {
-  margin: 2px 0 0;
-  padding-left: 16px;
-  font-size: 0.73rem;
-  color: #713f12;
-  display: grid;
-  gap: 3px;
-}
+.inf-lock-list { margin: 2px 0 0; padding-left: 16px; font-size: 0.72rem; color: var(--warn); display: grid; gap: 3px; }
 
 .inf-note {
   flex-shrink: 0;
-  font-size: 0.71rem;
-  color: #64748b;
-  border-top: 1px solid #eef2f7;
+  font-size: 0.7rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
   padding-top: 6px;
 }

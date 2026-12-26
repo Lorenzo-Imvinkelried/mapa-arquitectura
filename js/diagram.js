@@ -91,7 +91,7 @@ window.MapaArq = window.MapaArq || {};
         <div class="svc-top">
           <span class="svc-badge">${ns.escapeHtml(block.badge)}</span>
           ${isUiBlock
-            ? '<span class="ui-card-pill" data-open-ui="1" title="Abrir interfaz real interactiva">🖥 Ver UI</span>'
+            ? '<span class="ui-card-pill" data-open-ui="1" title="Abrir interfaz real interactiva">Ver UI →</span>'
             : `<span class="svc-files">${count} ${count === 1 ? 'pieza' : 'archivos'}</span>`}
         </div>
         <div class="svc-title">${ns.escapeHtml(block.title)}</div>

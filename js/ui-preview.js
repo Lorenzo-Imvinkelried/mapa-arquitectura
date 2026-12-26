@@ -74,7 +74,7 @@ window.MapaArq = window.MapaArq || {};
           <div class="ui-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div id="ui-url-bar" class="ui-url"></div>
           <div class="ui-chrome-actions">
-            <button type="button" id="ui-regions-btn" class="ui-chrome-btn" title="Colorear cada sección según su bloque">🎨 Bloques</button>
+            <button type="button" id="ui-regions-btn" class="ui-chrome-btn" title="Colorear cada sección según su bloque">Bloques</button>
             <button type="button" id="ui-hints-btn" class="ui-chrome-btn" title="Resaltar botones con flujo mapeado">Acciones</button>
             <button type="button" id="ui-mode-btn" class="ui-chrome-btn"></button>
             <button type="button" id="ui-close-btn" class="ui-chrome-btn" title="Cerrar interfaz (Esc)">✕</button>
@@ -129,7 +129,7 @@ window.MapaArq = window.MapaArq || {};
     document.getElementById('ui-url-bar').textContent = (active.spec && active.spec.url) || screen.url || cfg.url || cfg.title || 'Interfaz';
     document.getElementById('ui-regions-btn').classList.toggle('active', ns.state.uiShowRegions);
     document.getElementById('ui-hints-btn').classList.toggle('active', ns.state.uiHighlightActions);
-    document.getElementById('ui-mode-btn').textContent = mode === 'modal' ? '◧ Dividir' : '⤢ Ampliar';
+    document.getElementById('ui-mode-btn').textContent = mode === 'modal' ? 'Dividir' : 'Ampliar';
 
     if (ns.renderUiLegend && ns.resolveUiRegions) {
       ns.renderUiLegend(document.getElementById('ui-legend-bar'), ns.resolveUiRegions(cfg),
@@ -148,7 +148,7 @@ window.MapaArq = window.MapaArq || {};
     const note = (active.spec && active.spec.status) || cfg.idleHint || 'Tocá cualquier botón resaltado dentro de la pantalla para recorrer su flujo.';
     statusBar.classList.toggle('idle', !active.flowId);
     const badge = active.flowId ? `<span class="ui-status-badge">${active.stepIdx >= 0 ? `Paso ${active.stepIdx + 1}/${active.total}` : 'Vista flujo'}</span>` : '';
-    statusBar.innerHTML = `<span class="ui-status-text" title="${ns.escapeHtml(note)}">${badge}${ns.escapeHtml(note)}</span>${active.flowId ? '<button type="button" id="ui-reset-btn" class="ui-chrome-btn">↺ Inicio</button>' : ''}`;
+    statusBar.innerHTML = `<span class="ui-status-text" title="${ns.escapeHtml(note)}">${badge}${ns.escapeHtml(note)}</span>${active.flowId ? '<button type="button" id="ui-reset-btn" class="ui-chrome-btn">Reiniciar</button>' : ''}`;
     const resetBtn = document.getElementById('ui-reset-btn');
     if (resetBtn) resetBtn.addEventListener('click', () => { ns.state.uiCustomInput = ''; ns.state.uiActivePreset = null; ns.selectFlow(null); });
 

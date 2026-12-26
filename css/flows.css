@@ -1,20 +1,19 @@
-/* Selector de camino / entrada (método API, evento o job) en una sola fila fija */
+/* Selector de camino / entrada en una fila sobria con bordes hairline */
 .flow-bar {
   flex-shrink: 0;
   background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   padding: 7px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .flow-bar.has-flow {
-  border-color: #7dd3fc;
-  background: #f0f9ff;
+  border-color: var(--accent-line);
+  background: var(--accent-bg);
 }
 
 .flow-picker {
@@ -26,104 +25,89 @@
 }
 
 .flow-picker label {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #334155;
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
   white-space: nowrap;
 }
 
 .flow-select {
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: var(--text);
-  background: #fff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 5px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  padding: 4px 9px;
   max-width: 340px;
   cursor: pointer;
 }
 
-.flow-select:focus {
-  outline: 2px solid #0284c7;
-  outline-offset: 1px;
-}
-
-.flow-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1;
-}
+.flow-meta { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 
 .flow-method {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-strong);
   white-space: nowrap;
   flex-shrink: 0;
-  background: #e2e8f0;
-  color: #1e293b;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.flow-method.m-get    { background: #dbeafe; color: #1d4ed8; }
-.flow-method.m-post   { background: #dcfce7; color: #15803d; }
-.flow-method.m-patch  { background: #fef3c7; color: #b45309; }
-.flow-method.m-put    { background: #e0e7ff; color: #4338ca; }
-.flow-method.m-delete { background: #fee2e2; color: #b91c1c; }
-.flow-method.m-batch  { background: #f3e8ff; color: #7e22ce; }
-.flow-method.m-cli    { background: #f3e8ff; color: #7e22ce; }
-.flow-method.m-crud   { background: #e0f2fe; color: #0369a1; }
+.flow-method.m-get    { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent); }
+.flow-method.m-post   { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+.flow-method.m-patch,
+.flow-method.m-put    { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+.flow-method.m-delete { background: var(--err-bg); border-color: var(--err-line); color: var(--err); }
+.flow-method.m-batch,
+.flow-method.m-cli,
+.flow-method.m-crud   { background: var(--surface-2); border-color: var(--border-strong); color: var(--text-soft); }
 
 .flow-entry {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.73rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .flow-summary {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.flow-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
+.flow-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 .flow-step-btn {
-  background: #0284c7;
-  border-color: #0284c7;
-  color: #fff;
-  padding: 5px 10px;
-  font-size: 0.75rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 0.74rem;
 }
+.flow-step-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.flow-step-btn.active { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); }
 
-.flow-step-btn:hover { background: #0369a1; }
-.flow-step-btn.active { background: #7c3aed; border-color: #7c3aed; }
+.flow-clear-btn { padding: 4px 9px; font-size: 0.74rem; }
 
-.flow-clear-btn {
-  padding: 5px 9px;
-  font-size: 0.75rem;
-}
-
-/* Estados visuales de camino activo en el diagrama */
+/* Estados visuales de camino activo en el diagrama (sin glows) */
 .svc-card.flow-active {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2), 0 10px 24px rgba(2, 132, 199, 0.12);
+  border-color: var(--accent);
+  border-width: 1.5px;
+  background: var(--surface);
 }
 
-.arrow-group.active-flow .arrow-path { stroke: #0284c7; stroke-width: 3.2; }
-.arrow-group.active-flow .arrow-label-bg { stroke: #0284c7; fill: #f0f9ff; }
+.arrow-group.active-flow .arrow-path { stroke: var(--accent); stroke-width: 2.5; }
+.arrow-group.active-flow .arrow-label-bg { stroke: var(--accent); fill: var(--accent-bg); }

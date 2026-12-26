@@ -59,7 +59,7 @@ window.MapaArq = window.MapaArq || {};
     const infraLabel = meta.drawerInfraTabLabel || 'Empaquetado / Infra';
     const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
     const uiCtaHtml = uiCfg && uiCfg.blockId === block.id
-      ? `<button type="button" id="drawer-open-ui" class="ui-drawer-cta">🖥 Abrir interfaz real (simular flujos)</button>`
+      ? `<button type="button" id="drawer-open-ui" class="ui-drawer-cta">Abrir interfaz real →</button>`
       : '';
 
     drawerEl.classList.remove('hidden');
@@ -72,7 +72,7 @@ window.MapaArq = window.MapaArq || {};
           <p class="drawer-summary">${ns.escapeHtml(block.summary)}</p>
         </div>
         <div style="display:flex;gap:5px;flex-shrink:0">
-          <button type="button" class="drawer-mode-btn" id="drawer-to-zoom" title="Abrir sub-bloques en pantalla completa">⤢ Zoom</button>
+          <button type="button" class="drawer-mode-btn" id="drawer-to-zoom" title="Abrir sub-bloques en pantalla completa">Zoom</button>
           <button type="button" class="drawer-close" id="drawer-close" title="Cerrar (Esc)">✕</button>
         </div>
       </div>
