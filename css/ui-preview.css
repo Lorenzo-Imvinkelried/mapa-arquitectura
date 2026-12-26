@@ -191,6 +191,6 @@
 @media (max-width: 960px) { .ui-preview-host.mode-split { width: 48%; min-width: 300px; } }
 body.has-ui-split .stage-pane { padding: 12px 14px; }
 body.has-ui-split .diagram-canvas { padding: 12px; }
-body.has-ui-split .diagram-grid { column-gap: clamp(18px, 2vw, 34px); row-gap: clamp(16px, 2.2vh, 26px); }
+body.has-ui-split .diagram-grid { column-gap: clamp(36px, 3vw, 56px); row-gap: clamp(28px, 3.6vh, 44px); }
 body.has-ui-split .svc-card { padding: 8px 10px; }
 body.has-ui-split .svc-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

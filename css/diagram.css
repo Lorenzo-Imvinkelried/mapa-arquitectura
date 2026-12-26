@@ -20,8 +20,8 @@
   display: grid;
   grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 1fr));
   grid-template-rows: repeat(var(--grid-rows, 3), minmax(0, 1fr));
-  column-gap: clamp(32px, 4vw, 76px);
-  row-gap: clamp(24px, 3.8vh, 52px);
+  column-gap: clamp(54px, 5vw, 88px);
+  row-gap: clamp(32px, 4.4vh, 56px);
   align-items: stretch;
 }
 
@@ -116,7 +116,7 @@
 .arrow-group.active-tour .arrow-label-bg { stroke: var(--text); fill: var(--surface-2); }
 
 .arrow-label-text {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 10.5px;
   font-weight: 600;
   fill: var(--text);
