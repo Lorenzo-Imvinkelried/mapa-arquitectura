@@ -12,7 +12,7 @@ window.MapaArq = window.MapaArq || {};
       return;
     }
     const block = ns.getBlock(ns.state.selectedId);
-    if (!block) {
+    if (!block || (ns.isBlockZoomActive && ns.isBlockZoomActive())) {
       drawerEl.classList.add('hidden');
       return;
     }
@@ -29,10 +29,10 @@ window.MapaArq = window.MapaArq || {};
     const filesHtml = files
       .map(
         (item, idx) => `
-          <li class="file-step">
-            <div class="file-step-title">${ns.escapeHtml(item.title)}</div>
-            <div class="file-step-path">${ns.escapeHtml(item.file)}</div>
-            <div class="file-step-desc">${ns.escapeHtml(item.desc)}</div>
+          <li>
+            ${ns.renderSubCardHtml
+              ? ns.renderSubCardHtml(item, idx, activeTab === 'app')
+              : `<div class="file-step"><div class="file-step-title">${ns.escapeHtml(item.title)}</div><div class="file-step-path">${ns.escapeHtml(item.file)}</div><div class="file-step-desc">${ns.escapeHtml(item.desc)}</div></div>`}
             ${idx < files.length - 1 && activeTab === 'app' ? '<div class="file-step-arrow">↓</div>' : ''}
           </li>
         `
@@ -57,6 +57,10 @@ window.MapaArq = window.MapaArq || {};
 
     const appLabel = meta.drawerAppTabLabel || 'Cómo trabaja adentro';
     const infraLabel = meta.drawerInfraTabLabel || 'Empaquetado / Infra';
+    const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
+    const uiCtaHtml = uiCfg && uiCfg.blockId === block.id
+      ? `<button type="button" id="drawer-open-ui" class="ui-drawer-cta">🖥 Abrir interfaz real (simular flujos)</button>`
+      : '';
 
     drawerEl.classList.remove('hidden');
     drawerEl.style.setProperty('--svc-color', block.color || '#475569');
@@ -67,8 +71,12 @@ window.MapaArq = window.MapaArq || {};
           <h2 class="drawer-title">${ns.escapeHtml(block.title)}</h2>
           <p class="drawer-summary">${ns.escapeHtml(block.summary)}</p>
         </div>
-        <button type="button" class="drawer-close" id="drawer-close" title="Cerrar (Esc)">✕</button>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button type="button" class="drawer-mode-btn" id="drawer-to-zoom" title="Abrir sub-bloques en pantalla completa">⤢ Zoom</button>
+          <button type="button" class="drawer-close" id="drawer-close" title="Cerrar (Esc)">✕</button>
+        </div>
       </div>
+      ${uiCtaHtml}
 
       <div class="drawer-tabs">
         <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-tab="app">
@@ -99,6 +107,23 @@ window.MapaArq = window.MapaArq || {};
       ns.state.selectedId = null;
       ns.renderApp();
     });
+
+    const toZoomBtn = document.getElementById('drawer-to-zoom');
+    if (toZoomBtn) {
+      toZoomBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        ns.state.blockViewMode = 'zoom';
+        ns.renderApp();
+      });
+    }
+
+    const openUiBtn = document.getElementById('drawer-open-ui');
+    if (openUiBtn) {
+      openUiBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (ns.openUiPreview) ns.openUiPreview('modal');
+      });
+    }
 
     drawerEl.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', (event) => {

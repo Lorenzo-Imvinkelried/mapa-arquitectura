@@ -1,0 +1,196 @@
+/* Nivel 2 visual: zoom interno de un bloque en sub-bloques con nombre de archivo */
+.block-zoom {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-top: 4px solid var(--svc-color, #2563eb);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+  overflow: hidden;
+}
+
+.bz-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.bz-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.bz-back-btn { background: #0f172a; color: #fff; border-color: #0f172a; padding: 6px 11px; flex-shrink: 0; }
+.bz-back-btn:hover { background: #1e293b; }
+.bz-title-wrap { min-width: 0; }
+.bz-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bz-title-row h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+.bz-summary { margin: 2px 0 0; font-size: 0.79rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bz-head-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; flex-wrap: wrap; }
+.bz-tabs { display: inline-flex; background: #edf1f7; padding: 3px; border-radius: 8px; gap: 3px; }
+.bz-tabs button { border: none; background: transparent; color: var(--muted); font-size: 0.74rem; padding: 5px 10px; }
+.bz-tabs button.active { background: #0f172a; color: #fff; }
+.bz-ui-btn { background: #0284c7; border-color: #0284c7; color: #fff; font-size: 0.74rem; }
+.bz-ui-btn:hover { background: #0369a1; }
+.bz-mode-btn { font-size: 0.73rem; padding: 5px 9px; }
+
+.bz-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 200px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.bz-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px dashed var(--border);
+  border-radius: 11px;
+}
+.bz-col-title {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bz-col.in .bz-col-title { color: var(--green); }
+.bz-col.out .bz-col-title { color: var(--blue); }
+
+.bz-neighbor {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--nb-c, #64748b);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bz-neighbor:hover { border-color: var(--nb-c, #2563eb); background: #f8fbff; transform: translateY(-1px); }
+.bz-neighbor strong { font-size: 0.8rem; color: var(--text); }
+.bz-neighbor span { font-size: 0.71rem; color: var(--muted); line-height: 1.3; }
+.bz-empty { font-size: 0.75rem; color: #94a3b8; padding: 4px 2px; }
+
+.bz-core {
+  min-height: 0;
+  overflow-y: auto;
+  background: #f8fafc;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bz-sec-head {
+  font-size: 0.71rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bz-subflow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sb-card {
+  position: relative;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-top: 3.5px solid var(--svc-color, #2563eb);
+  border-radius: 11px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+.sb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.sb-step {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.67rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--svc-color, #2563eb);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.sb-file {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f172a;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  padding: 2px 8px;
+  border-radius: 6px;
+  word-break: break-all;
+}
+.sb-title { font-size: 0.89rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+.sb-syms { display: flex; flex-wrap: wrap; gap: 4px; }
+.sb-sym {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.sb-desc { font-size: 0.77rem; color: var(--muted); line-height: 1.4; }
+
+.bz-schema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; }
+.bz-table {
+  background: #fff;
+  border: 1px solid #bfdbfe;
+  border-left: 3.5px solid #1d4ed8;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.bz-table strong { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.77rem; color: #1e3a8a; display: block; margin-bottom: 4px; }
+.bz-table-cols { display: flex; flex-wrap: wrap; gap: 4px; }
+.bz-col-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.66rem; background: #eff6ff; color: #1e40af; padding: 1px 6px; border-radius: 4px; }
+.bz-meta-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bz-meta-pill { font-size: 0.71rem; background: #e0f2fe; color: #075985; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+
+.drawer-mode-btn { font-size: 0.72rem; padding: 4px 8px; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.drawer-mode-btn:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+/* En modo dividido o pantalla compacta, Entradas/Salidas pasan a filas compactas */
+@media (max-width: 1080px) {
+  .bz-board { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+  .bz-col { flex-direction: row; flex-wrap: wrap; align-items: center; overflow-y: visible; padding: 7px 9px; }
+  .bz-neighbor { width: auto; flex: 1 1 140px; padding: 5px 8px; }
+}
+body.has-ui-split .bz-board { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+body.has-ui-split .bz-col { flex-direction: row; flex-wrap: wrap; align-items: center; overflow-y: visible; padding: 7px 9px; }
+body.has-ui-split .bz-neighbor { width: auto; flex: 1 1 140px; padding: 5px 8px; }

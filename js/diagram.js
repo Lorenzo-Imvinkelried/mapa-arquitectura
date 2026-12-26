@@ -68,10 +68,12 @@ window.MapaArq = window.MapaArq || {};
     gridEl.style.setProperty('--grid-rows', String(meta.gridRows || 3));
 
     const hl = getActiveHighlightSets();
+    const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
 
     (ns.BLOCKS || []).forEach((block) => {
       const files = ns.getBlockFiles(block.id);
       const count = files.app.length;
+      const isUiBlock = Boolean(uiCfg && uiCfg.blockId === block.id);
 
       const el = document.createElement('button');
       el.type = 'button';
@@ -88,7 +90,9 @@ window.MapaArq = window.MapaArq || {};
       el.innerHTML = `
         <div class="svc-top">
           <span class="svc-badge">${ns.escapeHtml(block.badge)}</span>
-          <span class="svc-files">${count} ${count === 1 ? 'pieza' : 'archivos'}</span>
+          ${isUiBlock
+            ? '<span class="ui-card-pill" data-open-ui="1" title="Abrir interfaz real interactiva">🖥 Ver UI</span>'
+            : `<span class="svc-files">${count} ${count === 1 ? 'pieza' : 'archivos'}</span>`}
         </div>
         <div class="svc-title">${ns.escapeHtml(block.title)}</div>
         <div class="svc-summary">${ns.escapeHtml(block.summary)}</div>
@@ -97,12 +101,17 @@ window.MapaArq = window.MapaArq || {};
 
       el.addEventListener('click', (event) => {
         event.stopPropagation();
+        if (event.target.closest('[data-open-ui]') && ns.openUiPreview) {
+          ns.openUiPreview('modal');
+          return;
+        }
         ns.state.selectedEdgeId = null;
         ns.state.selectedId = ns.state.selectedId === block.id ? null : block.id;
         ns.renderApp();
       });
 
       el.addEventListener('mouseenter', () => {
+        if (ns.highlightUiBlock && ns.state.uiPreviewMode !== 'closed') ns.highlightUiBlock(block.id);
         if (!ns.state.selectedId && !ns.state.selectedEdgeId && !ns.state.selectedFlowId && ns.state.tourIndex < 0 && ns.state.hoveredId !== block.id) {
           ns.state.hoveredId = block.id;
           updateFocusStyles();
@@ -110,6 +119,7 @@ window.MapaArq = window.MapaArq || {};
       });
 
       el.addEventListener('mouseleave', () => {
+        if (ns.highlightUiBlock && ns.state.uiPreviewMode !== 'closed') ns.highlightUiBlock(null);
         if (!ns.state.selectedId && !ns.state.selectedEdgeId && !ns.state.selectedFlowId && ns.state.tourIndex < 0 && ns.state.hoveredId === block.id) {
           ns.state.hoveredId = null;
           updateFocusStyles();
@@ -136,11 +146,21 @@ window.MapaArq = window.MapaArq || {};
     renderArrows();
   }
 
+  function updateUiLinkedCards() {
+    const linked = new Set(Array.isArray(ns.state.uiHoverBlocks) ? ns.state.uiHoverBlocks : []);
+    cardEls.forEach((el, id) => { el.classList.toggle('ui-linked', linked.has(id)); });
+  }
+
   function renderLiveDiagram() {
+    const zoomOn = ns.renderBlockZoom ? ns.renderBlockZoom() : false;
+    canvasEl.classList.toggle('hidden', zoomOn);
+    if (zoomOn) return;
     renderCards();
+    updateUiLinkedCards();
     requestAnimationFrame(renderArrows);
   }
 
   ns.renderLiveDiagram = renderLiveDiagram;
+  ns.updateUiLinkedCards = updateUiLinkedCards;
   ns.renderArrows = renderArrows;
 })(window.MapaArq);
