@@ -5,17 +5,21 @@ window.MapaArq = window.MapaArq || {};
   const flowsById = new Map((ns.FLOWS || []).map((f) => [f.id, f]));
 
   const state = {
-    view: 'live',          // 'live' | 'infra'
+    view: 'live',          // 'live' | 'day1' | 'infra'
     selectedId: null,
     selectedEdgeId: null,
     selectedFlowId: null,
+    impactBlockId: null,
     drawerTab: 'app',      // 'app' | 'infra'
     blockViewMode: 'zoom', // 'zoom' | 'drawer'
     hoveredId: null,
     tourIndex: -1,
     tourPlaying: false,
     historyOpen: false,
-    uiPreviewMode: 'closed', // 'closed' | 'modal' | 'split'
+    searchOpen: false,
+    promptOpen: false,
+    ideScheme: 'antigravity-ide', // 'antigravity-ide' | 'antigravity' | 'vscode' | 'cursor' | 'windsurf'
+    uiPreviewMode: 'closed',
     uiHighlightActions: true,
     uiShowRegions: true,
     uiHoverBlocks: null,
@@ -24,13 +28,8 @@ window.MapaArq = window.MapaArq || {};
     uiActivePreset: null
   };
 
-  function getBlock(id) {
-    return blocksById.get(id) || null;
-  }
-
-  function getFlow(id) {
-    return flowsById.get(id) || null;
-  }
+  function getBlock(id) { return blocksById.get(id) || null; }
+  function getFlow(id) { return flowsById.get(id) || null; }
 
   function getBlockFiles(id) {
     const entry = (ns.BLOCK_FILES && ns.BLOCK_FILES[id]) || {};
@@ -49,6 +48,27 @@ window.MapaArq = window.MapaArq || {};
     return { ...(base || {}), ...(override || {}) };
   }
 
+  const IDE_LIST = [
+    { id: 'antigravity-ide', label: 'Antigravity IDE' },
+    { id: 'antigravity', label: 'Antigravity' },
+    { id: 'vscode', label: 'VS Code' },
+    { id: 'cursor', label: 'Cursor' },
+    { id: 'windsurf', label: 'Windsurf' }
+  ];
+
+  function getIdeInfo(id) {
+    return IDE_LIST.find((x) => x.id === (id || state.ideScheme)) || IDE_LIST[0];
+  }
+
+  function buildIdeUrl(fileName, line) {
+    const root = ns.META && ns.META.repoPath ? String(ns.META.repoPath).replace(/\\/g, '/').replace(/\/+$/, '') : '';
+    const clean = String(fileName || '').trim().replace(/\\/g, '/');
+    if (!root || !clean || /[\s+·*]/.test(clean) || !clean.includes('.')) return null;
+    const scheme = getIdeInfo().id;
+    const suffix = line ? `:${Number(line)}` : '';
+    return `${scheme}://file/${root}/${clean}${suffix}`;
+  }
+
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -58,10 +78,5 @@ window.MapaArq = window.MapaArq || {};
       .replace(/'/g, '&#39;');
   }
 
-  ns.state = state;
-  ns.getBlock = getBlock;
-  ns.getFlow = getFlow;
-  ns.getBlockFiles = getBlockFiles;
-  ns.getEdgeContract = getEdgeContract;
-  ns.escapeHtml = escapeHtml;
+  Object.assign(ns, { state, IDE_LIST, getIdeInfo, getBlock, getFlow, getBlockFiles, getEdgeContract, buildIdeUrl, escapeHtml });
 })(window.MapaArq);

@@ -7,6 +7,10 @@ window.MapaArq = window.MapaArq || {};
   const drawerEl = document.getElementById('detail-drawer');
 
   function renderDrawer() {
+    if (ns.state.impactBlockId && ns.renderImpactDrawer) {
+      ns.renderImpactDrawer(drawerEl);
+      return;
+    }
     if (ns.state.selectedEdgeId && ns.renderEdgeDrawer) {
       ns.renderEdgeDrawer(drawerEl);
       return;
@@ -31,7 +35,7 @@ window.MapaArq = window.MapaArq || {};
         (item, idx) => `
           <li>
             ${ns.renderSubCardHtml
-              ? ns.renderSubCardHtml(item, idx, activeTab === 'app')
+              ? ns.renderSubCardHtml(item, idx, activeTab === 'app', files.length, block.id)
               : `<div class="file-step"><div class="file-step-title">${ns.escapeHtml(item.title)}</div><div class="file-step-path">${ns.escapeHtml(item.file)}</div><div class="file-step-desc">${ns.escapeHtml(item.desc)}</div></div>`}
             ${idx < files.length - 1 && activeTab === 'app' ? '<div class="file-step-arrow">↓</div>' : ''}
           </li>
@@ -71,7 +75,8 @@ window.MapaArq = window.MapaArq || {};
           <h2 class="drawer-title">${ns.escapeHtml(block.title)}</h2>
           <p class="drawer-summary">${ns.escapeHtml(block.summary)}</p>
         </div>
-        <div style="display:flex;gap:5px;flex-shrink:0">
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button type="button" class="drawer-mode-btn" id="drawer-impact" title="Ver qué se afecta si cambiás este bloque">Impacto</button>
           <button type="button" class="drawer-mode-btn" id="drawer-to-zoom" title="Abrir sub-bloques en pantalla completa">Zoom</button>
           <button type="button" class="drawer-close" id="drawer-close" title="Cerrar (Esc)">✕</button>
         </div>
@@ -108,6 +113,9 @@ window.MapaArq = window.MapaArq || {};
       ns.renderApp();
     });
 
+    const impBtn = document.getElementById('drawer-impact');
+    if (impBtn && ns.startImpact) impBtn.addEventListener('click', (e) => { e.stopPropagation(); ns.startImpact(block.id); });
+
     const toZoomBtn = document.getElementById('drawer-to-zoom');
     if (toZoomBtn) {
       toZoomBtn.addEventListener('click', (event) => {
@@ -140,6 +148,7 @@ window.MapaArq = window.MapaArq || {};
         ns.renderApp();
       });
     });
+    if (ns.wireSubCardUi) ns.wireSubCardUi(drawerEl);
   }
 
   ns.renderDrawer = renderDrawer;

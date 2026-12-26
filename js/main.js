@@ -2,151 +2,164 @@ window.MapaArq = window.MapaArq || {};
 
 (function (ns) {
   const liveStageEl = document.getElementById('live-stage');
+  const day1StageEl = document.getElementById('day1-stage');
   const infraStageEl = document.getElementById('infra-stage');
   const liveBtn = document.getElementById('view-live');
+  const day1Btn = document.getElementById('view-day1');
   const infraBtn = document.getElementById('view-infra');
   const viewSwitchEl = document.getElementById('view-switch');
+  const searchBtn = document.getElementById('open-search');
+  const promptTopBtn = document.getElementById('open-prompt-top');
+  const moreBtn = document.getElementById('toggle-more');
+  const moreMenuEl = document.getElementById('more-menu');
   const tourBtn = document.getElementById('toggle-tour');
   const uiPreviewBtn = document.getElementById('toggle-ui-preview');
   const historyBtn = document.getElementById('toggle-history');
   const themeBtn = document.getElementById('toggle-theme');
+  const ideBtn = document.getElementById('toggle-ide');
   const historyCloseBtn = document.getElementById('history-close');
   const historyModalEl = document.getElementById('history-modal');
   const diagramCanvasEl = document.getElementById('diagram-canvas');
+
+  function closeMore() {
+    if (!moreMenuEl) return;
+    moreMenuEl.classList.add('hidden');
+    if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+  }
 
   function applyMeta() {
     const m = ns.META || {};
     document.title = m.pageTitle || m.projectTitle || 'Mapa de Arquitectura';
     document.getElementById('brand-title').textContent = m.projectTitle || 'Arquitectura';
-    document.getElementById('brand-subtitle').textContent = m.subtitle || '';
-    liveBtn.textContent = m.liveViewLabel || 'Cómo funciona';
-    infraBtn.textContent = m.infraViewLabel || 'Infraestructura';
-    tourBtn.textContent = m.tourButtonLabel || 'Recorrido';
+    liveBtn.textContent = m.liveViewLabel || 'Mapa';
+    if (day1Btn) day1Btn.textContent = m.day1ViewLabel || 'Día 1';
+    infraBtn.textContent = m.infraViewLabel || 'Infra';
+    if (tourBtn) tourBtn.querySelector('span').textContent = m.tourButtonLabel || 'Recorrido guiado';
     if (uiPreviewBtn) uiPreviewBtn.textContent = m.uiPreviewButtonLabel || 'Interfaz';
-    historyBtn.textContent = m.historyButtonLabel || 'Historial';
+    if (historyBtn) historyBtn.querySelector('span').textContent = m.historyButtonLabel || 'Historial';
     document.getElementById('history-title').textContent = m.historyModalTitle || 'Historial';
     document.getElementById('history-subtitle').textContent = m.historyModalSubtitle || '';
 
+    const hasDay1 = m.enableDay1 !== false && Boolean(ns.OPS && ns.OPS.quickstart);
     const hasInfra = m.enableInfraView !== false && Boolean(ns.INFRA_VIEW);
     const hasTour = m.enableTour !== false && Array.isArray(ns.TOUR) && ns.TOUR.length > 0;
     const hasHistory = m.enableHistory !== false && Array.isArray(ns.HISTORY) && ns.HISTORY.length > 0;
 
-    viewSwitchEl.classList.toggle('hidden', !hasInfra);
-    tourBtn.classList.toggle('hidden', !hasTour);
-    historyBtn.classList.toggle('hidden', !hasHistory);
+    if (day1Btn) day1Btn.classList.toggle('hidden', !hasDay1);
+    infraBtn.classList.toggle('hidden', !hasInfra);
+    viewSwitchEl.classList.toggle('hidden', !hasDay1 && !hasInfra);
+    if (tourBtn) tourBtn.classList.toggle('hidden', !hasTour);
+    if (historyBtn) historyBtn.classList.toggle('hidden', !hasHistory);
   }
 
   function renderApp() {
-    const isLive = ns.state.view === 'live';
-    liveBtn.classList.toggle('active', isLive);
-    infraBtn.classList.toggle('active', !isLive);
-    liveStageEl.classList.toggle('hidden', !isLive);
-    infraStageEl.classList.toggle('hidden', isLive);
+    const v = ns.state.view;
+    liveBtn.classList.toggle('active', v === 'live');
+    if (day1Btn) day1Btn.classList.toggle('active', v === 'day1');
+    infraBtn.classList.toggle('active', v === 'infra');
+    liveStageEl.classList.toggle('hidden', v !== 'live');
+    if (day1StageEl) day1StageEl.classList.toggle('hidden', v !== 'day1');
+    infraStageEl.classList.toggle('hidden', v !== 'infra');
 
-    if (isLive) {
-      if (ns.renderFlowBar) ns.renderFlowBar();
-      ns.renderLiveDiagram();
-    } else {
-      if (ns.renderFlowBar) ns.renderFlowBar();
-      ns.renderInfraView();
-    }
+    if (ns.renderFlowBar) ns.renderFlowBar();
+    if (v === 'live') ns.renderLiveDiagram();
+    else if (v === 'day1' && ns.renderDay1View) ns.renderDay1View();
+    else if (v === 'infra') ns.renderInfraView();
 
     ns.renderDrawer();
     ns.renderTourBar();
     ns.renderHistory();
     if (ns.renderUiPreview) ns.renderUiPreview();
+    if (ns.renderPromptModal) ns.renderPromptModal();
   }
 
-  liveBtn.addEventListener('click', () => {
-    ns.state.view = 'live';
+  function switchView(next) {
+    if (next !== 'live' && ns.state.tourIndex >= 0) ns.stopTour(true);
+    ns.state.view = next;
     renderApp();
-  });
+  }
 
-  infraBtn.addEventListener('click', () => {
-    if (ns.state.tourIndex >= 0) ns.stopTour();
-    ns.state.view = 'infra';
-    renderApp();
-  });
-
-  tourBtn.addEventListener('click', ns.toggleTour);
+  liveBtn.addEventListener('click', () => switchView('live'));
+  if (day1Btn) day1Btn.addEventListener('click', () => switchView('day1'));
+  infraBtn.addEventListener('click', () => switchView('infra'));
+  if (searchBtn && ns.openSearch) searchBtn.addEventListener('click', ns.openSearch);
+  if (promptTopBtn && ns.openPromptModal) {
+    promptTopBtn.addEventListener('click', () => {
+      const fl = ns.getActiveFlow && ns.getActiveFlow();
+      const imp = ns.state.impactBlockId && ns.computeImpact ? ns.computeImpact(ns.state.impactBlockId) : null;
+      const ids = imp ? [...imp.allNodes] : (fl ? (fl.nodes || []) : (ns.state.selectedId ? [ns.state.selectedId] : []));
+      ns.openPromptModal({ blockIds: ids, flowId: fl ? fl.id : null, impactId: ns.state.impactBlockId });
+    });
+  }
   if (uiPreviewBtn && ns.toggleUiPreview) uiPreviewBtn.addEventListener('click', ns.toggleUiPreview);
-
-  historyBtn.addEventListener('click', () => {
-    ns.state.historyOpen = !ns.state.historyOpen;
-    ns.renderHistory();
-  });
-
-  historyCloseBtn.addEventListener('click', () => {
-    ns.state.historyOpen = false;
-    ns.renderHistory();
-  });
-
-  historyModalEl.addEventListener('click', (event) => {
-    if (event.target === historyModalEl) {
-      ns.state.historyOpen = false;
-      ns.renderHistory();
-    }
-  });
+  if (moreBtn && moreMenuEl) {
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = moreMenuEl.classList.toggle('hidden');
+      moreBtn.setAttribute('aria-expanded', String(!open));
+    });
+    document.addEventListener('click', (e) => { if (!moreMenuEl.contains(e.target) && e.target !== moreBtn) closeMore(); });
+  }
+  if (tourBtn) tourBtn.addEventListener('click', () => { closeMore(); ns.state.view = 'live'; ns.toggleTour(); });
+  if (historyBtn) historyBtn.addEventListener('click', () => { closeMore(); ns.state.historyOpen = !ns.state.historyOpen; ns.renderHistory(); });
+  historyCloseBtn.addEventListener('click', () => { ns.state.historyOpen = false; ns.renderHistory(); });
+  historyModalEl.addEventListener('click', (e) => { if (e.target === historyModalEl) { ns.state.historyOpen = false; ns.renderHistory(); } });
 
   diagramCanvasEl.addEventListener('click', () => {
     if (ns.state.selectedId || ns.state.selectedEdgeId) {
-      ns.state.selectedId = null;
-      ns.state.selectedEdgeId = null;
-      renderApp();
+      ns.state.selectedId = null; ns.state.selectedEdgeId = null; renderApp();
     }
   });
 
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      if (ns.state.historyOpen) {
-        ns.state.historyOpen = false;
-        ns.renderHistory();
-      } else if (ns.state.uiPreviewMode === 'modal' && ns.closeUiPreview) {
-        ns.closeUiPreview();
-      } else if (ns.state.selectedId || ns.state.selectedEdgeId) {
-        ns.state.selectedId = null;
-        ns.state.selectedEdgeId = null;
-        renderApp();
-      } else if (ns.state.tourIndex >= 0) {
-        ns.stopTour();
-      } else if (ns.state.selectedFlowId && ns.selectFlow) {
-        ns.selectFlow(null);
-      } else if (ns.state.uiPreviewMode === 'split' && ns.closeUiPreview) {
-        ns.closeUiPreview();
-      }
-    } else if (ns.state.tourIndex >= 0 && event.key === 'ArrowRight') {
-      ns.stepTour(1);
-    } else if (ns.state.tourIndex >= 0 && event.key === 'ArrowLeft') {
-      ns.stepTour(-1);
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (ns.state.searchOpen) ns.closeSearch(); else if (ns.openSearch) ns.openSearch();
+      return;
     }
-  });
-
-  if (typeof ResizeObserver !== 'undefined') {
-    const observer = new ResizeObserver(() => {
-      if (ns.state.view === 'live') requestAnimationFrame(ns.renderArrows);
-    });
-    observer.observe(diagramCanvasEl);
-  }
-  window.addEventListener('resize', () => {
-    if (ns.state.view === 'live') ns.renderArrows();
+    if (e.key === 'Escape') {
+      closeMore();
+      if (ns.state.searchOpen && ns.closeSearch) ns.closeSearch();
+      else if (ns.state.promptOpen && ns.closePromptModal) ns.closePromptModal();
+      else if (ns.state.historyOpen) { ns.state.historyOpen = false; ns.renderHistory(); }
+      else if (ns.state.uiPreviewMode === 'modal' && ns.closeUiPreview) ns.closeUiPreview();
+      else if (ns.state.impactBlockId && ns.clearImpact) ns.clearImpact();
+      else if (ns.state.selectedId || ns.state.selectedEdgeId) { ns.state.selectedId = null; ns.state.selectedEdgeId = null; renderApp(); }
+      else if (ns.state.tourIndex >= 0) ns.stopTour();
+      else if (ns.state.selectedFlowId && ns.selectFlow) ns.selectFlow(null);
+      else if (ns.state.uiPreviewMode === 'split' && ns.closeUiPreview) ns.closeUiPreview();
+    } else if (ns.state.tourIndex >= 0 && e.key === 'ArrowRight') ns.stepTour(1);
+    else if (ns.state.tourIndex >= 0 && e.key === 'ArrowLeft') ns.stepTour(-1);
   });
 
   function applyTheme(theme) {
     const mode = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', mode);
-    if (themeBtn) themeBtn.textContent = mode === 'dark' ? 'Claro' : 'Oscuro';
+    const lbl = document.getElementById('theme-val');
+    if (lbl) lbl.textContent = mode === 'dark' ? 'Oscuro' : 'Claro';
     try { localStorage.setItem('mapa-arq-theme', mode); } catch (_) {}
   }
-
-  let savedTheme = 'dark';
-  try { savedTheme = localStorage.getItem('mapa-arq-theme') || 'dark'; } catch (_) {}
-  applyTheme(savedTheme);
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-    });
+  function applyIde(ide, persist) {
+    const info = ns.getIdeInfo ? ns.getIdeInfo(ide) : { id: 'antigravity-ide', label: 'Antigravity IDE' };
+    ns.state.ideScheme = info.id;
+    const lbl = document.getElementById('ide-val');
+    if (lbl) lbl.textContent = info.label;
+    if (persist) { try { localStorage.setItem('mapa-arq-ide-pref', info.id); } catch (_) {} }
   }
+
+  let savedTheme = 'dark', savedIde = (ns.META && ns.META.ideScheme) || 'antigravity-ide';
+  try { savedTheme = localStorage.getItem('mapa-arq-theme') || 'dark'; savedIde = localStorage.getItem('mapa-arq-ide-pref') || savedIde; } catch (_) {}
+  applyTheme(savedTheme); applyIde(savedIde, false);
+  if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+  if (ideBtn) ideBtn.addEventListener('click', () => {
+    const list = ns.IDE_LIST || [];
+    const idx = list.findIndex((x) => x.id === ns.state.ideScheme);
+    const next = list[(idx + 1) % list.length];
+    if (next) { applyIde(next.id, true); renderApp(); }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (ns.state.view === 'live') requestAnimationFrame(ns.renderArrows); }).observe(diagramCanvasEl);
+  window.addEventListener('resize', () => { if (ns.state.view === 'live') ns.renderArrows(); });
 
   ns.renderApp = renderApp;
   applyMeta();

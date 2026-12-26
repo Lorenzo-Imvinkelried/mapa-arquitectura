@@ -24,6 +24,11 @@ window.MapaArq = window.MapaArq || {};
       };
     }
 
+    if (ns.state.impactBlockId && ns.computeImpact) {
+      const imp = ns.computeImpact(ns.state.impactBlockId);
+      if (imp) return { mode: 'impact', nodes: imp.allNodes, edges: imp.edges, focusId: null, impact: imp };
+    }
+
     const flow = ns.getActiveFlow && ns.getActiveFlow();
     if (flow) {
       return {
@@ -85,14 +90,26 @@ window.MapaArq = window.MapaArq || {};
       if (ns.state.selectedId === block.id) el.classList.add('selected');
       if (hl.mode === 'tour' && hl.nodes.has(block.id)) el.classList.add('tour-active');
       if (hl.mode === 'flow' && hl.nodes.has(block.id)) el.classList.add('flow-active');
+      if (hl.mode === 'impact' && hl.impact) {
+        if (block.id === hl.impact.originId) el.classList.add('impact-origin');
+        else if (hl.impact.direct.has(block.id)) el.classList.add('impact-direct');
+        else if (hl.impact.indirect.has(block.id)) el.classList.add('impact-indirect');
+      }
       if (hl.nodes && !hl.nodes.has(block.id)) el.classList.add('dimmed');
+
+      let rightBadge = isUiBlock
+        ? '<span class="ui-card-pill" data-open-ui="1" title="Abrir interfaz real interactiva">Ver UI →</span>'
+        : `<span class="svc-files">${count} ${count === 1 ? 'pieza' : 'archivos'}</span>`;
+      if (hl.mode === 'impact' && hl.impact) {
+        if (block.id === hl.impact.originId) rightBadge = '<span class="impact-tag origin">ORIGEN</span>';
+        else if (hl.impact.direct.has(block.id)) rightBadge = '<span class="impact-tag direct">DIRECTO</span>';
+        else if (hl.impact.indirect.has(block.id)) rightBadge = '<span class="impact-tag indirect">INDIRECTO</span>';
+      }
 
       el.innerHTML = `
         <div class="svc-top">
           <span class="svc-badge">${ns.escapeHtml(block.badge)}</span>
-          ${isUiBlock
-            ? '<span class="ui-card-pill" data-open-ui="1" title="Abrir interfaz real interactiva">Ver UI →</span>'
-            : `<span class="svc-files">${count} ${count === 1 ? 'pieza' : 'archivos'}</span>`}
+          ${rightBadge}
         </div>
         <div class="svc-title">${ns.escapeHtml(block.title)}</div>
         <div class="svc-summary">${ns.escapeHtml(block.summary)}</div>
@@ -105,6 +122,7 @@ window.MapaArq = window.MapaArq || {};
           ns.openUiPreview('modal');
           return;
         }
+        ns.state.impactBlockId = null;
         ns.state.selectedEdgeId = null;
         ns.state.selectedId = ns.state.selectedId === block.id ? null : block.id;
         ns.renderApp();

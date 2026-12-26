@@ -139,6 +139,18 @@
 .sb-syms { display: flex; flex-wrap: wrap; gap: 4px; }
 .sb-sym { font-family: var(--mono); font-size: 0.66rem; font-weight: 500; color: var(--text-soft); background: var(--bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: var(--r-xs); }
 .sb-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.45; max-width: 60ch; }
+.sb-foot { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); display: flex; align-items: center; }
+.sb-ui-btn {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--r-xs);
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+  color: var(--warn);
+}
+.sb-ui-btn:hover, .sb-ui-btn.active { background: var(--warn); border-color: var(--warn); color: #0c0c0e; }
 
 .bz-schema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 6px; }
 .bz-table { background: var(--surface); border: 1px solid var(--border); border-left: 2.5px solid var(--accent); border-radius: var(--r-sm); padding: 8px 10px; }

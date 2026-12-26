@@ -150,7 +150,7 @@ window.MapaArq = window.MapaArq || {};
 
       const isSel = edge.id === selEdge;
       const isTour = highlight.mode === 'tour' && highlight.edges.has(edge.id);
-      const isFlow = highlight.mode === 'flow' && highlight.edges.has(edge.id);
+      const isFlow = (highlight.mode === 'flow' || highlight.mode === 'impact') && highlight.edges.has(edge.id);
       const isOut = highlight.mode === 'focus' && edge.from === highlight.focusId;
       const isIn = highlight.mode === 'focus' && edge.to === highlight.focusId;
       const isDimmed = Boolean(!isSel && highlight.edges && !highlight.edges.has(edge.id));

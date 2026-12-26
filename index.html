@@ -12,24 +12,37 @@
   <link rel="stylesheet" href="css/overlays.css" />
   <link rel="stylesheet" href="css/ui-preview.css" />
   <link rel="stylesheet" href="css/block-zoom.css" />
+  <link rel="stylesheet" href="css/workbench.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <h1 id="brand-title">Arquitectura</h1>
-      <span id="brand-subtitle"></span>
+      <button id="open-search" type="button" class="search-trigger" title="Buscar archivo, endpoint, tabla o error (Ctrl+K)">
+        <span>Buscar archivo, ruta, error...</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
     </div>
 
     <div id="view-switch" class="segmented" role="group" aria-label="Vista">
-      <button id="view-live" type="button" class="active">Cómo funciona</button>
-      <button id="view-infra" type="button">Infraestructura</button>
+      <button id="view-live" type="button" class="active">Mapa</button>
+      <button id="view-day1" type="button">Día 1</button>
+      <button id="view-infra" type="button">Infra</button>
     </div>
 
     <div class="actions">
       <button id="toggle-ui-preview" type="button" class="action-btn hidden">Interfaz</button>
-      <button id="toggle-tour" type="button" class="action-btn">Recorrido</button>
-      <button id="toggle-history" type="button" class="action-btn">Historial</button>
-      <button id="toggle-theme" type="button" class="action-btn" title="Cambiar entre tema oscuro y claro">Claro</button>
+      <button id="open-prompt-top" type="button" class="action-btn">Prompt IA</button>
+      <div class="more-wrap">
+        <button id="toggle-more" type="button" class="action-btn" aria-haspopup="true" aria-expanded="false">Más</button>
+        <div id="more-menu" class="more-menu hidden" role="menu">
+          <button id="toggle-tour" type="button" role="menuitem"><span>Recorrido guiado</span></button>
+          <button id="toggle-history" type="button" role="menuitem"><span>Historial</span></button>
+          <div class="more-sep"></div>
+          <button id="toggle-theme" type="button" role="menuitem"><span>Tema</span><span id="theme-val" class="more-val">Oscuro</span></button>
+          <button id="toggle-ide" type="button" role="menuitem"><span>Abrir archivos en</span><span id="ide-val" class="more-val">Antigravity IDE</span></button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -46,28 +59,28 @@
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#a3a3a3"></path>
               </marker>
               <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b57d0"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"></path>
               </marker>
               <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"></path>
               </marker>
               <marker id="arrow-tour" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#171717"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f4f4f5"></path>
               </marker>
               <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b57d0"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"></path>
               </marker>
               <marker id="arrow-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#171717"></path>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f4f4f5"></path>
               </marker>
             </defs>
           </svg>
         </div>
         <section id="block-zoom" class="block-zoom hidden" aria-live="polite"></section>
-
         <div id="tour-bar" class="tour-bar hidden"></div>
       </div>
 
+      <div id="day1-stage" class="day1-stage hidden"></div>
       <div id="infra-stage" class="infra-stage hidden"></div>
     </div>
 
@@ -86,6 +99,8 @@
       <div id="history-body" class="modal-body"></div>
     </div>
   </div>
+  <div id="search-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Buscar"></div>
+  <div id="prompt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Prompt IA"></div>
 
   <!-- 1. Datos del proyecto (lo único que cambia al portar a otro repo) -->
   <script src="data/meta.js"></script>
@@ -101,13 +116,18 @@
   <script src="data/ui-preview-html.js"></script>
   <script src="data/ui-preview.js"></script>
   <script src="data/glossary.js"></script>
+  <script src="data/ops.js"></script>
 
   <!-- 2. Motor genérico (reutilizable sin cambios en cualquier repositorio) -->
   <script src="js/state.js"></script>
+  <script src="js/impact.js"></script>
+  <script src="js/ai-prompt.js"></script>
+  <script src="js/search.js"></script>
   <script src="js/flows.js"></script>
   <script src="js/inspectors.js"></script>
   <script src="js/arrows.js"></script>
   <script src="js/diagram.js"></script>
+  <script src="js/day1-view.js"></script>
   <script src="js/infra-view.js"></script>
   <script src="js/block-zoom.js"></script>
   <script src="js/drawer.js"></script>
