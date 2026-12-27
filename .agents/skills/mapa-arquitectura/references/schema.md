@@ -49,7 +49,7 @@ Al tocar un bloque se abre el sub-mapa interno (`js/block-zoom.js` + `js/block-m
 ## 4. `data/block-maps.js` y `data/block-traces.js` (opcionales)
 
 - `BLOCK_MAPS[blockId][tab]`: `{ cols, rows, pos: [{ col, row }], links: [{ from, to, label, route }] }`. Define el mapa interno a pantalla completa sin cruces (si se omite, `js/block-map.js` genera uno automático).
-- `BLOCK_TRACES[blockId][tab][idx]` y `FLOW_STEP_TRACES[flowId][stepIdx]`: `{ in, op, at, line, out }`. Muestra la tira visual `ENTRA → HACE (Archivo:línea ↗) → SALE` con salto directo a la línea exacta donde se transforma el dato (los paquetes SVG se animan automáticamente sobre las flechas activas).
+- `BLOCK_TRACES[blockId][tab][idx]` y `FLOW_STEP_TRACES[flowId][stepIdx]`: `{ in, op, at, line, out, retOp? }`. Escribí `op` y `retOp` **literalmente** (qué lee, qué calcula, qué tabla toca o qué llamada HTTP hace — nunca frases vacías como *"integra la respuesta y sigue"*). Alimenta la tira `ENTRA → HACE (Archivo:línea ↗) → SALE` y el Simulador en 2 tiempos.
 
 ```js
 'pedidos-db': {

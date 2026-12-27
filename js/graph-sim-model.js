@@ -41,6 +41,14 @@ window.MapaArq = window.MapaArq || {};
     edges.forEach((e, ei) => { if (!used.has(ei)) { used.add(ei); onReq(e, ei); onRes(e, ei); } });
   }
 
+  function fillReturnOps(resMeta, steps, nodes, rootIdx, endMsg) {
+    resMeta.forEach(({ st, idx, from, to }) => {
+      if (st.op) return;
+      const nxt = steps.slice(idx + 1).find((s) => s.dir === 'req');
+      st.op = from === rootIdx ? endMsg : (nxt ? `${nodes[from].label} recibe esto de ${nodes[to].label} y enseguida pasa a: ${nxt.op}` : `${nodes[from].label} recibe el dato de ${nodes[to].label} y lo devuelve`);
+    });
+  }
+
   function buildFlowScenario(flowId) {
     const flows = Array.isArray(ns.FLOWS) ? ns.FLOWS : [];
     const flow = flows.find((f) => f.id === flowId) || flows[0];
@@ -79,29 +87,26 @@ window.MapaArq = window.MapaArq || {};
       outData: (flow.example && flow.example.out) || flow.summary || ''
     }];
 
+    const resMeta = [];
     buildDfsRoundTrip(edges, rootIdx, (e, ei) => {
       const c = ns.getEdgeContract ? ns.getEdgeContract(e.id, flow) : null, tr = findTr(e.id, ei);
-      const err = isErrFlow && /falla|409|503|libera|revierte/i.test(e.label);
-      const inVal = (c && c.request) || (tr && tr.in) || e.label;
+      const err = isErrFlow && /falla|409|503|libera|revierte/i.test(e.label), inVal = (c && c.request) || (tr && tr.in) || e.label;
       steps.push({
         nodeIdx: e.to, edgeIdx: ei, dir: 'req', reverse: false, isErr: err, at: (tr && tr.at) || '', line: (tr && tr.line) || 0,
-        title: `${nodes[e.from].label} → ${nodes[e.to].label} (${cleanLbl(e.label)})`,
-        packetTag: cleanLbl((c && c.endpoint) || e.label), packet: inVal, inData: inVal,
-        op: (tr && tr.op) || (c && c.endpoint) || (blocks[e.to] && blocks[e.to].summary) || '',
-        outData: (c && c.response) || (tr && tr.out) || ''
+        title: `${nodes[e.from].label} → ${nodes[e.to].label} (${cleanLbl(e.label)})`, packetTag: cleanLbl((c && c.endpoint) || e.label),
+        packet: inVal, inData: inVal, op: (tr && tr.op) || (c && c.endpoint) || (blocks[e.to] && blocks[e.to].summary) || '', outData: (c && c.response) || (tr && tr.out) || ''
       });
     }, (e, ei) => {
       const c = ns.getEdgeContract ? ns.getEdgeContract(e.id, flow) : null, tr = findTr(e.id, ei);
-      const err = isErrFlow && /falla|409|503|libera|revierte/i.test(e.label);
-      const resp = (c && c.response) || (tr && tr.out) || 'OK';
-      steps.push({
+      const err = isErrFlow && /falla|409|503|libera|revierte/i.test(e.label), resp = (c && c.response) || (tr && tr.out) || 'OK';
+      const st = {
         nodeIdx: e.from, edgeIdx: ei, dir: 'res', reverse: true, isErr: err, at: (tr && tr.at) || '', line: (tr && tr.line) || 0,
-        title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`,
-        packetTag: `${nodes[e.to].label} → ${nodes[e.from].label}`, packet: resp, inData: resp,
-        op: `${nodes[e.from].label} recibe el resultado y continúa el flujo`,
-        outData: e.from === rootIdx && flow.example ? flow.example.out : resp
-      });
+        title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`, packetTag: `${nodes[e.to].label} → ${nodes[e.from].label}`,
+        packet: resp, inData: resp, op: (tr && tr.retOp) || '', outData: e.from === rootIdx && flow.example ? flow.example.out : resp
+      };
+      steps.push(st); resMeta.push({ st, idx: steps.length - 1, from: e.from, to: e.to });
     });
+    fillReturnOps(resMeta, steps, nodes, rootIdx, `Llega la respuesta final a ${nodes[rootIdx].label} y se la muestra al usuario`);
 
     return { mode: 'flow', flowId: flow.id, title: flow.title, nodes, edges, steps };
   }
@@ -134,6 +139,7 @@ window.MapaArq = window.MapaArq || {};
       inData: in0, op: (m0.tr && m0.tr.op) || m0.it.desc || '', outData: (m0.tr && m0.tr.out) || m0.it.desc || ''
     }];
 
+    const resMeta = [];
     buildDfsRoundTrip(edges, 0, (e, ei) => {
       const m = metaOf(e.to), inVal = (m.tr && m.tr.in) || e.label;
       steps.push({
@@ -143,12 +149,15 @@ window.MapaArq = window.MapaArq || {};
       });
     }, (e, ei) => {
       const m = metaOf(e.to), resp = (m.tr && m.tr.out) || `Resultado de ${nodes[e.to].label}`;
-      steps.push({
+      const st = {
         nodeIdx: e.from, edgeIdx: ei, dir: 'res', reverse: true, isErr: m.isErr, at: m.at, line: m.line,
         title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`, packetTag: `${nodes[e.to].label} → ${nodes[e.from].label}`, packet: resp,
-        inData: resp, op: `${nodes[e.from].label} integra la respuesta y sigue`, outData: resp
-      });
+        inData: resp, op: (m.tr && m.tr.retOp) || '', outData: resp
+      };
+      steps.push(st); resMeta.push({ st, idx: steps.length - 1, from: e.from, to: e.to });
     });
+
+    fillReturnOps(resMeta, steps, nodes, 0, `Termina el recorrido adentro de ${blk.title} y devuelve esta respuesta hacia afuera`);
 
     return { mode: 'block', blockId, title: `Interno: ${blk.title}`, nodes, edges, steps };
   }
