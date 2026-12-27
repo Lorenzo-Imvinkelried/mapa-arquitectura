@@ -191,6 +191,7 @@ window.MapaArq = window.MapaArq || {};
         ns.renderApp();
       });
     });
+    if (ns.syncSvgPackets) ns.syncSvgPackets(svgEl);
   }
 
   ns.drawArrows = drawArrows;

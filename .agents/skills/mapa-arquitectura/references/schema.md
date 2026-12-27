@@ -22,7 +22,10 @@ Todos los archivos registran propiedades sobre `window.MapaArq = window.MapaArq 
 
 ## 3. `data/block-files.js` → `window.MapaArq.BLOCK_FILES`
 
-Al tocar un bloque se abre el zoom en sub-bloques (`js/block-zoom.js`). Incluí `line` para abrir directo en el IDE y `uiSel`/`uiLabel` para iluminar en la UI qué parte controla cada sub-bloque:
+Al tocar un bloque se abre el zoom en sub-bloques (`js/block-zoom.js`).
+- `app` ("Cómo trabaja adentro"): piezas en **tiempo de ejecución** en orden real (en BD: repositorio/queries → entidades → estados). En clases multi-método apuntá `line` a la declaración de clase/interfaz y listá todas sus operaciones clave `(fn1, fn2, ...)` para no sugerir que solo se ejecuta un método aislado.
+- `infra` ("Build, BD y tests"): build, configuración, migraciones SQL/seeds, scripts de inicialización y tests.
+- Incluí `line` real + ruta relativa sin espacios/`+`/`·`/`*` para abrir directo en el IDE, y `uiSel`/`uiLabel` honestos con lo que muestra la UI:
 
 ```js
 'pedidos-db': {
@@ -31,12 +34,31 @@ Al tocar un bloque se abre el zoom en sub-bloques (`js/block-zoom.js`). Incluí 
     relations: ['pedidos (1) ──< (N) item_pedidos (ON DELETE CASCADE)'],
     states: [{ label: 'EstadoPedido', flow: 'CREADO → CONFIRMADO | CANCELADO | EXPIRADO' }]
   },
-  app:   [{ title: '1. Tablas', file: 'V1__create_pedidos.sql (pedidos, item_pedidos)', line: 1, uiSel: '#ordersTable', uiLabel: 'Tabla de pedidos', desc: '...' }],
-  infra: [{ title: 'Creación BD', file: 'scripts/init-databases.sql', line: 1, desc: '...' }]
+  app: [
+    { title: '1. Repositorio JPA', file: 'servicio-pedidos/.../PedidoRepositorio.java (save, findByClienteId, findByEstado)', line: 12, uiSel: '#sec-pedidos', uiLabel: 'Swagger Pedidos', desc: '...' },
+    { title: '2. Entidad pedidos', file: 'servicio-pedidos/.../Pedido.java (clienteId, estado, montoTotal, items, prePersist)', line: 20, uiSel: '#sec-pedidos', uiLabel: 'Swagger Pedidos', desc: '...' }
+  ],
+  infra: [
+    { title: 'Creación BD', file: 'scripts/init-databases.sql', line: 14, desc: '...' },
+    { title: 'Migración Flyway V1', file: 'servicio-pedidos/.../V1__create_pedidos_tables.sql (pedidos, item_pedidos)', line: 3, desc: '...' }
+  ]
 }
 ```
 
-## 4. `data/connections.js` y `data/edge-contracts.js`
+## 4. `data/block-maps.js` y `data/block-traces.js` (opcionales)
+
+- `BLOCK_MAPS[blockId][tab]`: `{ cols, rows, pos: [{ col, row }], links: [{ from, to, label, route }] }`. Define el mapa interno a pantalla completa sin cruces (si se omite, `js/block-map.js` genera uno automático).
+- `BLOCK_TRACES[blockId][tab][idx]` y `FLOW_STEP_TRACES[flowId][stepIdx]`: `{ in, op, at, line, out }`. Muestra la tira visual `ENTRA → HACE (Archivo:línea ↗) → SALE` con salto directo a la línea exacta donde se transforma el dato (los paquetes SVG se animan automáticamente sobre las flechas activas).
+
+```js
+'pedidos-db': {
+  app: [
+    { in: 'Pedido { clienteId: 1, items: [1×2] }', op: 'save() dispara INSERT y genera BIGSERIAL', at: 'servicio-pedidos/.../PedidoRepositorio.java', line: 12, out: 'Pedido con id = 10 asignado por BD' }
+  ]
+}
+```
+
+## 5. `data/connections.js` y `data/edge-contracts.js`
 
 ```js
 // connections.js — routes: 'auto'|'h'|'h-left'|'v'|'v-up'|'right-then-down'|'left-then-down'|'bottom-left-elbow'|'bottom-right-elbow'

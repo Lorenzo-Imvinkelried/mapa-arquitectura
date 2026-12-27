@@ -125,6 +125,7 @@ window.MapaArq = window.MapaArq || {};
         ns.state.impactBlockId = null;
         ns.state.selectedEdgeId = null;
         ns.state.selectedId = ns.state.selectedId === block.id ? null : block.id;
+        ns.state.blockTrail = ns.state.selectedId ? [ns.state.selectedId] : [];
         ns.renderApp();
       });
 

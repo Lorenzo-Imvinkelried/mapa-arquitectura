@@ -120,7 +120,12 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
+  cursor: pointer;
+  transition: opacity 140ms var(--ease), border-color 140ms var(--ease);
 }
+.sb-card.sb-active { border-color: var(--svc-color, var(--accent)); background: var(--surface-2); }
+.sb-card.sb-dim { opacity: 0.48; }
+.sb-card.sb-dim:hover { opacity: 0.92; }
 
 .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .sb-step { font-family: var(--mono); font-size: 0.65rem; font-weight: 700; color: #ffffff; background: var(--svc-color, var(--accent)); padding: 1px 6px; border-radius: var(--r-xs); }

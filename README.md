@@ -1,6 +1,6 @@
 # Mapa de Arquitectura v2 (Workbench Portable de Ingeniería)
 
-Herramienta interactiva de **1 sola pantalla (`file://`, sin servidor)** pensada para entender y trabajar sobre cualquier repositorio desde el Día 1: **buscador instantáneo (`Ctrl+K`)**, **guía Día 1**, **análisis de impacto ("¿qué rompo?")**, **generador de contexto quirúrgico para IA**, **links directos a VS Code / Cursor**, **zoom en sub-bloques**, **simulador híbrido de UI real** y **tooltips técnicos**.
+Herramienta interactiva de **1 sola pantalla (`file://`, sin servidor)** pensada para entender y trabajar sobre cualquier repositorio desde el Día 1: **mapa general + sub-mapa a pantalla completa dentro de cada bloque**, **paquetes animados + tira visual `ENTRA → HACE (Archivo:línea ↗) → SALE`**, **recorrido con `←`/`→` por bloque**, **buscador instantáneo (`Ctrl+K`)**, **guía Día 1**, **análisis de impacto ("¿qué rompo?")**, **generador de contexto quirúrgico para IA**, **links directos al IDE**, **simulador híbrido de UI real** y **tooltips técnicos**.
 
 ## Estructura modular (todos los archivos ≤ 200 líneas)
 
@@ -16,6 +16,8 @@ mapa-arquitectura/
 │   ├── meta.js         # Títulos, repoPath (IDE), grilla y toggles
 │   ├── blocks.js       # Nivel 1: bloques principales en (col, row)
 │   ├── block-files.js  # Nivel 2: sub-bloques con archivos/líneas + esquema BD
+│   ├── block-maps.js   # Nivel 2: grilla y flechas internas del mapa de cada bloque
+│   ├── block-traces.js # Trazas visuales "Entra → Hace (línea exacta) → Sale"
 │   ├── connections.js  # Flechas generales sin cruces
 │   ├── edge-contracts.js # Contratos request/response/errores por flecha
 │   ├── flows.js        # Caminos seleccionables + ejemplo Entrada → Salida
@@ -33,6 +35,7 @@ mapa-arquitectura/
    > *"Leé `mapa-arquitectura/AGENTS.md` y adaptá `mapa-arquitectura/data/` a este repositorio."*
 3. Abrí `mapa-arquitectura/index.html` con doble clic:
    - Arrancá en **`Día 1`** para ver comandos, variables y los 3 flujos críticos.
+   - Tocá cualquier bloque para entrar a su **mapa interno a pantalla completa** y movete con **`←`/`→`** viendo **qué dato entra, en qué línea exacta se transforma (`↗`) y qué dato sale**, con paquetes animados viajando sobre las flechas.
    - Apretá **`Ctrl+K`** para encontrar al instante cualquier archivo, endpoint, tabla o error.
-   - Tocá un bloque → **`Ver impacto`** para saber qué rompés antes de editar, o **`Prompt IA`** para copiar el contexto exacto del ticket.
-   - Hacé clic en cualquier archivo de un sub-bloque para abrirlo directo en **Antigravity IDE / Antigravity / VS Code / Cursor / Windsurf** (configurable en `Más`).
+   - Tocá un bloque → **`Impacto`** para saber qué rompés antes de editar, o **`Prompt IA`** para copiar el contexto exacto del ticket.
+   - Hacé clic en cualquier archivo o línea para abrirlo directo en **Antigravity IDE / Antigravity / VS Code / Cursor / Windsurf** (configurable en `Más`).

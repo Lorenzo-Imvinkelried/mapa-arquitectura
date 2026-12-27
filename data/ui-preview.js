@@ -22,17 +22,17 @@ window.MapaArq = window.MapaArq || {};
     flowStates: {
       'pedidos-crear': {
         steps: [
-          { status: 'Envía POST /api/pedidos con X-Trace-Id.', patches: resp('POST /api/pedidos', 'Enviando...', '{ "clienteId": 1, "items": [{ "productoId": 1, "cantidad": 2 }] }'), zones: [{ sel: '#btn-ped-ok', label: '1 · Request', blockId: 'servicio-pedidos' }] },
+          { status: 'Envía POST /api/pedidos con X-Trace-Id.', patches: resp('POST /api/pedidos', 'Enviando...', '{ "clienteId": 1, "items": [{ "productoId": 1, "cantidad": 2, "precioUnitario": 1500 }] }'), zones: [{ sel: '#btn-ped-ok', label: '1 · Request', blockId: 'servicio-pedidos' }] },
           { status: 'Pedidos valida el cliente en :8080 (Statsig mask-pii).', patches: resp('GET :8080/api/clientes/1', '200 OK', 'Cliente verificado en clientesdb'), zones: [{ sel: '#sec-clientes', label: '2 · Valida cliente', blockId: 'servicio-clientes' }] },
-          { status: 'Guarda el pedido en estado CREADO en pedidosdb.', patches: resp('INSERT pedidosdb', 'CREADO', '{ "id": 10, "estado": "CREADO", "montoTotal": 3000 }'), zones: [{ sel: '#sec-pedidos', label: '3 · Guarda pedido', blockId: 'pedidos-db' }] },
-          { status: 'Reserva stock en :8081 y devuelve 201 Created.', patches: resp('POST /api/pedidos', '201 Created', '{ "id": 10, "estado": "CREADO", "montoTotal": 3000 } // stock 15 → 13'), zones: [{ sel: '#sw-response', label: '4 · 201 Created', blockId: 'servicio-inventario' }] }
+          { status: 'Guarda el pedido en estado CREADO en pedidosdb.', patches: resp('INSERT pedidosdb', 'CREADO', '{ "id": 10, "estado": "CREADO", "montoTotal": 3000.00 }'), zones: [{ sel: '#sec-pedidos', label: '3 · Guarda pedido', blockId: 'pedidos-db' }] },
+          { status: 'Reserva stock en :8081 y devuelve 201 Created.', patches: resp('POST /api/pedidos', '201 Created', '{ "id": 10, "estado": "CREADO", "montoTotal": 3000.00 } // stock 15 → 13'), zones: [{ sel: '#sw-response', label: '4 · 201 Created', blockId: 'servicio-inventario' }] }
         ]
       },
       'pedidos-rollback': {
         steps: [
-          { status: 'Envía pedido con cantidad=99 (disponible: 10).', patches: resp('POST /api/pedidos', 'Enviando...', '{ "clienteId": 1, "items": [{ "productoId": 6, "cantidad": 99 }] }'), zones: [{ sel: '#btn-ped-err', label: '1 · Request', blockId: 'servicio-pedidos' }] },
-          { status: 'Inventario responde 409 Conflict por stock insuficiente.', patches: resp('POST :8081/reservas', '409 Conflict', '{ "error": "StockInsuficienteException" }', true), zones: [{ sel: '#sec-inventario', label: '2 · Error 409', blockId: 'servicio-inventario' }] },
-          { status: 'Compensa reservas previas y elimina el pedido en pedidosdb.', patches: resp('POST /api/pedidos', '409 Conflict (revertido)', '{ "error": "Stock insuficiente", "compensado": true }', true), zones: [{ sel: '#sw-response', label: '3 · Compensado', blockId: 'pedidos-db' }] }
+          { status: 'Envía pedido con cantidad=99 (disponible: 10).', patches: resp('POST /api/pedidos', 'Enviando...', '{ "clienteId": 1, "items": [{ "productoId": 6, "cantidad": 99, "precioUnitario": 1200 }] }'), zones: [{ sel: '#btn-ped-err', label: '1 · Request', blockId: 'servicio-pedidos' }] },
+          { status: 'Inventario responde 409 Conflict por stock insuficiente.', patches: resp('POST :8081/api/inventario/reservas', '409 Conflict', '{ "status": 409, "error": "Conflict", "mensaje": "Stock insuficiente para el producto \'Silla Gamer Ergonomica\'" }', true), zones: [{ sel: '#sec-inventario', label: '2 · Error 409', blockId: 'servicio-inventario' }] },
+          { status: 'Compensa reservas previas y elimina el pedido en pedidosdb.', patches: resp('POST /api/pedidos', '409 Conflict (compensado)', '{ "status": 409, "error": "Conflict", "mensaje": "Stock insuficiente para el producto ID 6", "path": "/api/pedidos" }', true), zones: [{ sel: '#sw-response', label: '3 · Compensado', blockId: 'pedidos-db' }] }
         ]
       },
       'pedidos-confirmar': {
@@ -44,14 +44,14 @@ window.MapaArq = window.MapaArq || {};
       'pedidos-cancelar': {
         steps: [
           { status: 'Envía PATCH /api/pedidos/10/estado → CANCELADO.', patches: resp('PATCH /api/pedidos/10/estado', 'Enviando...', '{ "estado": "CANCELADO" }'), zones: [{ sel: '#btn-ped-canc', label: '1 · PATCH', blockId: 'servicio-pedidos' }] },
-          { status: 'Libera reservas en Inventario y repone stock.', patches: resp('DELETE :8081/pedidos/10/reservas', '204 No Content', 'Reservas marcadas LIBERADA (stock 13 → 15)'), zones: [{ sel: '#sec-inventario', label: '2 · Repone stock', blockId: 'servicio-inventario' }] },
+          { status: 'Libera reservas en Inventario y repone stock.', patches: resp('DELETE :8081/api/inventario/pedidos/10/reservas', '200 OK', '[{ "pedidoId": 10, "estado": "LIBERADA" }] // stock 13 → 15'), zones: [{ sel: '#sec-inventario', label: '2 · Repone stock', blockId: 'servicio-inventario' }] },
           { status: 'Guarda estado CANCELADO en pedidosdb.', patches: resp('PATCH /api/pedidos/10/estado', '200 OK', '{ "id": 10, "estado": "CANCELADO" }'), zones: [{ sel: '#sw-response', label: '3 · Cancelado', blockId: 'pedidos-db' }] }
         ]
       },
       'pedidos-consultar': {
         steps: [
           { status: 'Envía GET /api/pedidos?estado=CREADO.', patches: resp('GET /api/pedidos?estado=CREADO', 'Consultando...', '// Leyendo pedidosdb...'), zones: [{ sel: '#sec-pedidos', label: '1 · GET', blockId: 'servicio-pedidos' }] },
-          { status: 'Devuelve lista JSON desde pedidosdb.', patches: resp('GET /api/pedidos?estado=CREADO', '200 OK', '[{ "id": 10, "clienteId": 1, "estado": "CREADO", "montoTotal": 3000 }]'), zones: [{ sel: '#sw-response', label: '2 · Lista JSON', blockId: 'pedidos-db' }] }
+          { status: 'Devuelve lista JSON desde pedidosdb.', patches: resp('GET /api/pedidos?estado=CREADO', '200 OK', '[{ "id": 10, "clienteId": 1, "estado": "CREADO", "montoTotal": 3000.00 }]'), zones: [{ sel: '#sw-response', label: '2 · Lista JSON', blockId: 'pedidos-db' }] }
         ]
       },
       'clientes-por-id': {
@@ -66,13 +66,13 @@ window.MapaArq = window.MapaArq || {};
           { status: 'Envía GET /api/clientes/1/pedidos.', patches: resp('GET /api/clientes/1/pedidos', 'Consultando...', '// X-Trace-Id: a1b2c3d4'), zones: [{ sel: '#sec-clientes', label: '1 · Entrada :8080', blockId: 'servicio-clientes' }] },
           { status: 'Verifica existencia en clientesdb.', patches: resp('SELECT clientesdb', 'OK', 'Cliente #1 existe'), zones: [{ sel: '#sec-clientes', label: '2 · Valida ID', blockId: 'clientes-db' }] },
           { status: 'Llama por HTTP síncrono a Pedidos (:8082).', patches: resp('GET :8082/api/pedidos/cliente/1', 'Propagando Trace', 'Header X-Trace-Id reenviado'), zones: [{ sel: '#sec-pedidos', label: '3 · HTTP :8082', blockId: 'servicio-pedidos' }] },
-          { status: 'Responde historial de órdenes del cliente.', patches: resp('GET /api/clientes/1/pedidos', '200 OK', '[{ "id": 10, "estado": "CONFIRMADO", "montoTotal": 3000 }]'), zones: [{ sel: '#sw-response', label: '4 · Historial JSON', blockId: 'pedidos-db' }] }
+          { status: 'Responde historial de órdenes del cliente.', patches: resp('GET /api/clientes/1/pedidos', '200 OK', '[{ "id": 10, "estado": "CONFIRMADO", "montoTotal": 3000.00 }]'), zones: [{ sel: '#sw-response', label: '4 · Historial JSON', blockId: 'pedidos-db' }] }
         ]
       },
       'clientes-crud': {
         steps: [
           { status: 'Operación CRUD sobre /api/clientes.', patches: resp('POST /api/clientes', 'Validando...', '{ "nombre": "Ana", "apellido": "Paz", "email": "ana@mail.com" }'), zones: [{ sel: '#sec-clientes', label: '1 · CRUD', blockId: 'servicio-clientes' }] },
-          { status: 'Persistido directo en clientesdb.', patches: resp('POST /api/clientes', '201 Created', '{ "id": 93, "nombre": "Ana", "apellido": "Paz" }'), zones: [{ sel: '#sw-response', label: '2 · 201 Created', blockId: 'clientes-db' }] }
+          { status: 'Persistido directo en clientesdb.', patches: resp('POST /api/clientes', '201 Created', '{ "id": 93, "nombre": "Ana", "apellido": "Paz", "email": "ana@mail.com" }'), zones: [{ sel: '#sw-response', label: '2 · 201 Created', blockId: 'clientes-db' }] }
         ]
       },
       'inventario-catalogo': {
@@ -89,9 +89,9 @@ window.MapaArq = window.MapaArq || {};
       },
       'batch-expiraciones': {
         steps: [
-          { status: 'Dispara expirarPedidosJob.', patches: resp('POST /api/pedidos/batch/expiraciones', 'Job iniciado', 'Buscando pedidos CREADO >24hs...'), zones: [{ sel: '#sec-batch', label: '1 · Job >24hs', blockId: 'batch-pedidos' }] },
-          { status: 'Marca pedidos vencidos como EXPIRADO en pedidosdb.', patches: resp('Spring Batch Chunk', 'Procesando', 'Pedidos vencidos → EXPIRADO'), zones: [{ sel: '#sec-pedidos', label: '2 · EXPIRADO', blockId: 'pedidos-db' }] },
-          { status: 'Libera reservas vencidas y repone stock en Inventario.', patches: resp('POST /api/pedidos/batch/expiraciones', '200 OK · COMPLETED', '{ "expirados": 3, "reservasLiberadas": 3 }'), zones: [{ sel: '#sw-response', label: '3 · COMPLETED', blockId: 'inventario-db' }] }
+          { status: 'Dispara expirarPedidosJob.', patches: resp('POST /api/pedidos/batch/expiraciones', 'Job iniciado', 'Buscando pedidos CREADO >24hs en chunks de 10...'), zones: [{ sel: '#sec-batch', label: '1 · Job >24hs', blockId: 'batch-pedidos' }] },
+          { status: 'Marca pedidos vencidos como EXPIRADO en pedidosdb.', patches: resp('Spring Batch Chunk', 'Procesando', 'Pedidos vencidos → estado = EXPIRADO'), zones: [{ sel: '#sec-pedidos', label: '2 · EXPIRADO', blockId: 'pedidos-db' }] },
+          { status: 'Libera reservas vencidas y responde 200 OK.', patches: resp('POST /api/pedidos/batch/expiraciones', '200 OK', '"Batch de expiración ejecutado exitosamente"'), zones: [{ sel: '#sw-response', label: '3 · 200 OK', blockId: 'inventario-db' }] }
         ]
       },
       'batch-clientes-cli': {

@@ -1,18 +1,18 @@
 window.MapaArq = window.MapaArq || {};
 
 /**
- * Nivel 2 visual: zoom interno en sub-bloques con archivo clickeable (IDE), símbolos,
- * vínculo directo a la parte exacta de la UI que controla, tablas BD e invariantes.
+ * Nivel 2 visual: mapa interno a pantalla completa (0 scroll, grilla + flechas SVG)
+ * con breadcrumb, saltos a bloques vecinos, links al IDE y pestaña de tablas/reglas.
  */
 (function (ns) {
   const zoomEl = document.getElementById('block-zoom');
+  let activeLayout = null;
 
   function parseFileInfo(raw) {
     const text = String(raw || '').trim();
     const m = text.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/);
     if (!m) return { fileName: text || 'archivo', symbols: [] };
-    const syms = m[2].split(/\s*(?:,|→|\+)\s*/).map((s) => s.trim()).filter(Boolean);
-    return { fileName: m[1].trim(), symbols: syms };
+    return { fileName: m[1].trim(), symbols: m[2].split(/\s*(?:,|→|\+)\s*/).map((s) => s.trim()).filter(Boolean) };
   }
 
   function cleanTitle(title) { return String(title || '').replace(/^\d+\.\s*/, ''); }
@@ -21,29 +21,27 @@ window.MapaArq = window.MapaArq || {};
     const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
     if (!uiCfg) return null;
     if (item.uiSel) return { sel: item.uiSel, label: item.uiLabel || cleanTitle(item.title) };
-    if (blockId && ns.findBlockUiHint) return ns.findBlockUiHint(uiCfg, blockId);
-    return null;
+    return blockId && ns.findBlockUiHint ? ns.findBlockUiHint(uiCfg, blockId) : null;
   }
 
-  function renderSubCardHtml(item, idx, isApp, total, blockId) {
+  function renderSubCardHtml(item, idx, isApp, total, blockId, pos) {
     const parsed = parseFileInfo(item.file);
     const syms = Array.isArray(item.symbols) ? item.symbols : parsed.symbols;
-    const hasNext = isApp && typeof total === 'number' && idx < total - 1;
-    const stepTag = isApp ? `#${idx + 1}${hasNext ? ' →' : ''}` : 'Infra';
+    const stepTag = isApp ? `#${idx + 1}` : 'Infra';
     const symsHtml = syms.length ? `<div class="sb-syms">${syms.map((s) => `<span class="sb-sym">${ns.escapeHtml(s)}</span>`).join('')}</div>` : '';
     const ideUrl = ns.buildIdeUrl ? ns.buildIdeUrl(parsed.fileName, item.line) : null;
-    const fileLabel = `${parsed.fileName}${item.line ? `:${item.line}` : ''}`;
+    const shortName = parsed.fileName.split('/').pop() || parsed.fileName;
+    const fileLabel = `${shortName}${item.line ? `:${item.line}` : ''}`;
     const ideLabel = ns.getIdeInfo ? ns.getIdeInfo().label : 'editor';
     const fileHtml = ideUrl
-      ? `<a class="sb-file sb-file-link" href="${ns.escapeHtml(ideUrl)}" title="Abrir en ${ns.escapeHtml(ideLabel)}">${ns.escapeHtml(fileLabel)}</a>`
+      ? `<a class="sb-file sb-file-link" href="${ns.escapeHtml(ideUrl)}" title="Abrir ${ns.escapeHtml(parsed.fileName)} en ${ns.escapeHtml(ideLabel)}">${ns.escapeHtml(fileLabel)}</a>`
       : `<span class="sb-file" title="${ns.escapeHtml(item.file || '')}">${ns.escapeHtml(fileLabel)}</span>`;
     const uiLink = isApp ? resolveSubUi(item, blockId) : null;
-    const spotLabel = uiLink ? `${cleanTitle(item.title)} (${parsed.fileName})` : '';
-    const uiBtnHtml = uiLink
-      ? `<div class="sb-foot"><button type="button" class="sb-ui-btn" data-sb-ui-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-ui-label="${ns.escapeHtml(spotLabel)}" title="Mostrar en la interfaz qué parte controla este sub-bloque">UI: ${ns.escapeHtml(uiLink.label)} →</button></div>`
-      : '';
+    const spotLabel = uiLink ? `${cleanTitle(item.title)} (${shortName})` : '';
+    const uiBtnHtml = uiLink ? `<div class="sb-foot"><button type="button" class="sb-ui-btn" data-sb-ui-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-ui-label="${ns.escapeHtml(spotLabel)}">UI: ${ns.escapeHtml(uiLink.label)} →</button></div>` : '';
+    const gridStyle = pos ? ` style="grid-column:${pos.col};grid-row:${pos.row}"` : '';
     return `
-      <article class="sb-card"${uiLink ? ` data-sb-hover-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-hover-label="${ns.escapeHtml(spotLabel)}"` : ''}>
+      <article class="sb-card" data-sb-idx="${idx}"${gridStyle}${uiLink ? ` data-sb-hover-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-hover-label="${ns.escapeHtml(spotLabel)}"` : ''}>
         <div class="sb-top"><span class="sb-step">${ns.escapeHtml(stepTag)}</span>${fileHtml}</div>
         <div class="sb-title">${ns.escapeHtml(cleanTitle(item.title))}</div>
         ${symsHtml}
@@ -55,27 +53,37 @@ window.MapaArq = window.MapaArq || {};
   function updateActiveSubBtns(containerEl) {
     if (!containerEl) return;
     const activeSel = ns.state.uiFocusSel && ns.state.uiFocusSel.sel;
-    containerEl.querySelectorAll('[data-sb-ui-sel]').forEach((btn) => {
-      btn.classList.toggle('active', Boolean(activeSel && btn.dataset.sbUiSel === activeSel));
-    });
+    containerEl.querySelectorAll('[data-sb-ui-sel]').forEach((btn) => btn.classList.toggle('active', Boolean(activeSel && btn.dataset.sbUiSel === activeSel)));
+  }
+
+  function redrawSubMapArrows() {
+    if (!zoomEl || !activeLayout || !ns.drawSubArrows) return;
+    const focusIdx = ns.activeSubFocusIdx ? ns.activeSubFocusIdx() : ns.state.blockStepIndex;
+    ns.drawSubArrows(zoomEl.querySelector('#bz-map-canvas'), zoomEl.querySelector('#bz-map-arrows'), activeLayout, focusIdx);
+  }
+
+  function updateBlockZoomStep() {
+    if (ns.syncSubMapHighlight) ns.syncSubMapHighlight(zoomEl, activeLayout);
   }
 
   function wireSubCardUi(containerEl) {
     if (!containerEl) return;
-    containerEl.querySelectorAll('[data-sb-ui-sel]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (ns.focusUiSubcard) ns.focusUiSubcard(btn.dataset.sbUiSel, btn.dataset.sbUiLabel);
-        updateActiveSubBtns(containerEl);
-      });
-    });
-    containerEl.querySelectorAll('[data-sb-hover-sel]').forEach((card) => {
+    containerEl.querySelectorAll('[data-sb-ui-sel]').forEach((btn) => btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (ns.focusUiSubcard) ns.focusUiSubcard(btn.dataset.sbUiSel, btn.dataset.sbUiLabel);
+      updateActiveSubBtns(containerEl);
+    }));
+    containerEl.querySelectorAll('.sb-card[data-sb-idx]').forEach((card) => {
+      const idx = Number(card.dataset.sbIdx);
       card.addEventListener('mouseenter', () => {
-        if (ns.hoverUiSubcard) ns.hoverUiSubcard(card.dataset.sbHoverSel, card.dataset.sbHoverLabel);
+        if (ns.state.blockStepIndex < 0) { ns.state.blockHoverIdx = idx; updateBlockZoomStep(); }
+        if (card.dataset.sbHoverSel && ns.hoverUiSubcard) ns.hoverUiSubcard(card.dataset.sbHoverSel, card.dataset.sbHoverLabel);
       });
       card.addEventListener('mouseleave', () => {
-        if (ns.hoverUiSubcard) ns.hoverUiSubcard(null, '');
+        if (ns.state.blockHoverIdx >= 0) { ns.state.blockHoverIdx = -1; updateBlockZoomStep(); }
+        if (card.dataset.sbHoverSel && ns.hoverUiSubcard) ns.hoverUiSubcard(null, '');
       });
+      card.addEventListener('click', (e) => { if (!e.target.closest('a,button') && ns.setBlockStep) ns.setBlockStep(idx); });
     });
     updateActiveSubBtns(containerEl);
   }
@@ -83,31 +91,36 @@ window.MapaArq = window.MapaArq || {};
   function renderBlockOpsHtml(blockId) {
     const n = ns.OPS && ns.OPS.blockNotes && ns.OPS.blockNotes[blockId];
     if (!n || (!(n.rules && n.rules.length) && !(n.debug && n.debug.length))) return '';
-    const rulesBox = (n.rules && n.rules.length)
-      ? `<div class="bz-ops-box"><div class="bz-ops-title">Reglas que no podés romper</div><ul class="bz-ops-list">${n.rules.map((r) => `<li>${ns.escapeHtml(r)}</li>`).join('')}</ul></div>` : '';
-    const dbgBox = (n.debug && n.debug.length)
-      ? `<div class="bz-ops-box dbg"><div class="bz-ops-title">Si falla, mirá primero acá</div><ul class="bz-ops-list">${n.debug.map((d) => `<li><strong>${ns.escapeHtml(d.symptom)}</strong> → <code>${ns.escapeHtml(d.where)}</code>: ${ns.escapeHtml(d.fix)}</li>`).join('')}</ul></div>` : '';
-    return `<div class="bz-ops-grid">${rulesBox}${dbgBox}</div>`;
+    const rules = (n.rules && n.rules.length) ? `<div class="bz-ops-box"><div class="bz-ops-title">Reglas que no podés romper</div><ul class="bz-ops-list">${n.rules.map((r) => `<li>${ns.escapeHtml(r)}</li>`).join('')}</ul></div>` : '';
+    const dbg = (n.debug && n.debug.length) ? `<div class="bz-ops-box dbg"><div class="bz-ops-title">Si falla, mirá primero acá</div><ul class="bz-ops-list">${n.debug.map((d) => `<li><strong>${ns.escapeHtml(d.symptom)}</strong> → <code>${ns.escapeHtml(d.where)}</code>: ${ns.escapeHtml(d.fix)}</li>`).join('')}</ul></div>` : '';
+    return `<div class="bz-ops-grid">${rules}${dbg}</div>`;
   }
 
   function renderZoomSchemaHtml(schema) {
     if (!schema) return '';
-    const tables = (schema.tables || []).map((t) => {
-      const cols = String(t.cols || '').split('·').map((c) => c.trim()).filter(Boolean);
-      return `<div class="bz-table"><strong>${ns.escapeHtml(t.name)}</strong><div class="bz-table-cols">${cols.map((c) => `<span class="bz-col-pill">${ns.escapeHtml(c)}</span>`).join('')}</div></div>`;
-    }).join('');
+    const tables = (schema.tables || []).map((t) => `<div class="bz-table"><strong>${ns.escapeHtml(t.name)}</strong><div class="bz-table-cols">${String(t.cols || '').split('·').map((c) => c.trim()).filter(Boolean).map((c) => `<span class="bz-col-pill">${ns.escapeHtml(c)}</span>`).join('')}</div></div>`).join('');
     const rels = (schema.relations || []).map((r) => `<span class="bz-meta-pill">↳ ${ns.escapeHtml(r)}</span>`).join('');
     const states = (schema.states || []).map((s) => `<span class="bz-meta-pill">${ns.escapeHtml(s.label)}: ${ns.escapeHtml(s.flow)}</span>`).join('');
     return `<div><div class="bz-sec-head"><span>Tablas y relaciones en base de datos</span></div><div class="bz-schema-grid">${tables}</div>${(rels || states) ? `<div class="bz-meta-list">${rels}${states}</div>` : ''}</div>`;
   }
 
-  function renderNeighborsHtml(edges, dir) {
-    if (!edges.length) return '<span class="bz-empty">Sin conexiones directas</span>';
-    return edges.map((e) => {
-      const other = ns.getBlock(dir === 'in' ? e.from : e.to);
-      if (!other) return '';
-      return `<button type="button" class="bz-neighbor" data-bz-jump="${ns.escapeHtml(other.id)}" style="--nb-c:${ns.escapeHtml(other.color || '#64748b')}"><strong>${ns.escapeHtml(other.title)}</strong><span>${dir === 'in' ? '→ ' : '↳ '}${ns.escapeHtml(e.label)}</span></button>`;
+  function renderConnBarHtml(incoming, outgoing) {
+    if (!incoming.length && !outgoing.length) return '';
+    const pill = (edges, dir) => edges.map((e) => {
+      const o = ns.getBlock(dir === 'in' ? e.from : e.to);
+      return o ? `<button type="button" class="bz-jump-pill" data-bz-jump="${ns.escapeHtml(o.id)}" style="--nb-c:${ns.escapeHtml(o.color || '#64748b')}">${ns.escapeHtml(o.title)} <span>(${ns.escapeHtml(e.label)})</span></button>` : '';
     }).join('');
+    const inHtml = incoming.length ? `<div class="bz-conn-grp"><span class="bz-conn-lbl in">← Entra:</span>${pill(incoming, 'in')}</div>` : '';
+    const outHtml = outgoing.length ? `<div class="bz-conn-grp"><span class="bz-conn-lbl out">Sale →:</span>${pill(outgoing, 'out')}</div>` : '';
+    return `<div class="bz-connbar">${inHtml}${outHtml}</div>`;
+  }
+
+  function jumpToBlock(nextId) {
+    const trail = Array.isArray(ns.state.blockTrail) ? [...ns.state.blockTrail] : [];
+    const pos = trail.indexOf(nextId);
+    ns.state.blockTrail = pos >= 0 ? trail.slice(0, pos + 1) : [...trail, nextId];
+    ns.state.selectedId = nextId; ns.state.blockHoverIdx = -1; ns.state.uiFocusSel = null;
+    ns.renderApp();
   }
 
   function isZoomActive() {
@@ -118,69 +131,65 @@ window.MapaArq = window.MapaArq || {};
     if (!zoomEl) return false;
     const active = isZoomActive();
     zoomEl.classList.toggle('hidden', !active);
-    if (!active) { zoomEl.dataset.renderKey = ''; return false; }
+    zoomEl.classList.toggle('bz-fullmap', active);
+    if (!active) { zoomEl.dataset.renderKey = ''; activeLayout = null; if (ns.observeSubMap) ns.observeSubMap(null); return false; }
 
     const block = ns.getBlock(ns.state.selectedId), meta = ns.META || {}, allFiles = ns.getBlockFiles(block.id);
+    if (!Array.isArray(ns.state.blockTrail) || ns.state.blockTrail[ns.state.blockTrail.length - 1] !== block.id) ns.state.blockTrail = [block.id];
+    const hasOps = Boolean(allFiles.schema || (ns.OPS && ns.OPS.blockNotes && ns.OPS.blockNotes[block.id]));
+    if (ns.state.drawerTab === 'ops' && !hasOps) ns.state.drawerTab = 'app';
     const activeTab = ns.state.drawerTab;
-    const key = `${block.id}|${activeTab}|${ns.state.ideScheme}|${ns.state.selectedFlowId || ''}`;
-    if (zoomEl.dataset.renderKey === key) {
-      updateActiveSubBtns(zoomEl);
-      return true;
-    }
-    const prevCore = zoomEl.querySelector('.bz-core');
-    const prevScroll = prevCore && zoomEl.dataset.renderBlock === block.id ? prevCore.scrollTop : 0;
+    const key = `${block.id}|${activeTab}|${ns.state.ideScheme}|${ns.state.selectedFlowId || ''}|${ns.state.blockTrail.join('>')}`;
+    if (zoomEl.dataset.renderKey === key) { updateActiveSubBtns(zoomEl); updateBlockZoomStep(); return true; }
+
     zoomEl.dataset.renderKey = key;
-    zoomEl.dataset.renderBlock = block.id;
+    ns.state.blockHoverIdx = -1;
+    const isOps = activeTab === 'ops';
     const files = activeTab === 'infra' ? allFiles.infra : allFiles.app;
+    activeLayout = isOps ? null : (ns.buildSubMapLayout ? ns.buildSubMapLayout(block.id, activeTab, files) : { cols: 3, rows: 1, pos: files.map((_, i) => ({ col: i + 1, row: 1 })), links: [] });
     const conns = ns.getVisibleConnections ? ns.getVisibleConnections() : (ns.CONNECTIONS || []);
     const incoming = conns.filter((e) => e.to === block.id), outgoing = conns.filter((e) => e.from === block.id);
     const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
+    const opsLbl = allFiles.schema ? 'Tablas y reglas' : 'Reglas y debug';
+    const gridCls = activeLayout ? `bz-map-grid${activeLayout.rows === 1 ? ' single-row' : ''}${activeLayout.cols === 1 ? ' single-col' : ''}` : '';
+    const mainHtml = isOps
+      ? `<div class="bz-ops-panel">${renderZoomSchemaHtml(allFiles.schema)}${renderBlockOpsHtml(block.id)}</div>`
+      : `<div id="bz-map-canvas" class="bz-map-canvas"><div class="${gridCls}" style="--sub-cols:${activeLayout.cols};--sub-rows:${activeLayout.rows}">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id, activeLayout.pos[i])).join('')}</div><svg id="bz-map-arrows" class="bz-map-arrows"></svg></div>`;
 
     zoomEl.style.setProperty('--svc-color', block.color || '#3b82f6');
     zoomEl.innerHTML = `
-      <div class="bz-head">
-        <div class="bz-head-left">
-          <button type="button" id="bz-back" class="bz-back-btn" title="Volver al mapa general (Esc)">← Mapa</button>
-          <div class="bz-title-wrap">
-            <div class="bz-title-row"><span class="drawer-badge">${ns.escapeHtml(block.badge)}</span><h2>${ns.escapeHtml(block.title)}</h2></div>
-            <p class="bz-summary">${ns.escapeHtml(block.summary)}</p>
-          </div>
-        </div>
+      <div class="bz-topstrip">
+        <div class="bz-head-left">${ns.renderBreadcrumbHtml ? ns.renderBreadcrumbHtml(block.id) : '<button type="button" id="bz-back" class="bz-back-btn">← Mapa</button>'}<span class="drawer-badge">${ns.escapeHtml(block.badge)}</span></div>
         <div class="bz-head-right">
-          ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Abrir interfaz real →</button>' : ''}
-          <button type="button" id="bz-impact" class="bz-mode-btn">Ver impacto</button>
-          <button type="button" id="bz-prompt" class="bz-mode-btn">Prompt IA</button>
           <div class="bz-tabs">
             <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">${ns.escapeHtml(meta.drawerAppTabLabel || 'Adentro')} (${allFiles.app.length})</button>
             <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">${ns.escapeHtml(meta.drawerInfraTabLabel || 'Infra')} (${allFiles.infra.length})</button>
+            ${hasOps ? `<button type="button" class="${isOps ? 'active' : ''}" data-bz-tab="ops">${opsLbl}</button>` : ''}
           </div>
-          <button type="button" id="bz-to-drawer" class="bz-mode-btn">Panel lateral</button>
+          ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Interfaz →</button>' : ''}
+          <button type="button" id="bz-impact" class="bz-mode-btn">Impacto</button>
+          <button type="button" id="bz-prompt" class="bz-mode-btn">Prompt IA</button>
+          <button type="button" id="bz-to-drawer" class="bz-mode-btn">Panel</button>
         </div>
       </div>
-      <div class="bz-board">
-        <div class="bz-col in"><div class="bz-col-title">← Quién lo llama (${incoming.length})</div>${renderNeighborsHtml(incoming, 'in')}</div>
-        <div class="bz-core">
-          <div class="bz-sec-head"><span>Sub-bloques internos (${files.length}) · archivo y zona de UI</span><span>${ns.escapeHtml(block.foot || '')}</span></div>
-          <div class="bz-subflow">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id)).join('')}</div>
-          ${activeTab === 'app' ? renderZoomSchemaHtml(allFiles.schema) : ''}
-          ${activeTab === 'app' ? renderBlockOpsHtml(block.id) : ''}
-        </div>
-        <div class="bz-col out"><div class="bz-col-title">A quién llama (${outgoing.length}) →</div>${renderNeighborsHtml(outgoing, 'out')}</div>
-      </div>`;
+      ${renderConnBarHtml(incoming, outgoing)}
+      ${mainHtml}`;
 
-    document.getElementById('bz-back').addEventListener('click', () => { ns.state.selectedId = null; ns.state.uiFocusSel = null; ns.renderApp(); });
+    document.getElementById('bz-back').addEventListener('click', () => { ns.state.selectedId = null; ns.state.blockTrail = []; ns.state.uiFocusSel = null; ns.renderApp(); });
+    zoomEl.querySelectorAll('[data-bz-crumb]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.bzCrumb); ns.state.blockTrail = ns.state.blockTrail.slice(0, i + 1); ns.state.selectedId = ns.state.blockTrail[i]; ns.renderApp(); }));
     document.getElementById('bz-to-drawer').addEventListener('click', () => { ns.state.blockViewMode = 'drawer'; ns.renderApp(); });
     document.getElementById('bz-impact').addEventListener('click', () => ns.startImpact && ns.startImpact(block.id));
     document.getElementById('bz-prompt').addEventListener('click', () => ns.openPromptModal && ns.openPromptModal({ blockIds: [block.id] }));
     const uiBtn = document.getElementById('bz-open-ui');
     if (uiBtn && ns.openUiPreview) uiBtn.addEventListener('click', () => ns.openUiPreview('modal'));
-    zoomEl.querySelectorAll('[data-bz-tab]').forEach((b) => b.addEventListener('click', () => { ns.state.drawerTab = b.dataset.bzTab; renderBlockZoom(); }));
-    zoomEl.querySelectorAll('[data-bz-jump]').forEach((b) => b.addEventListener('click', () => { ns.state.selectedId = b.dataset.bzJump; ns.state.uiFocusSel = null; ns.renderApp(); }));
+    zoomEl.querySelectorAll('[data-bz-tab]').forEach((b) => b.addEventListener('click', () => { ns.state.drawerTab = b.dataset.bzTab; renderBlockZoom(); if (ns.renderTourBar) ns.renderTourBar(); }));
+    zoomEl.querySelectorAll('[data-bz-jump]').forEach((b) => b.addEventListener('click', () => jumpToBlock(b.dataset.bzJump)));
     wireSubCardUi(zoomEl);
-    const newCore = zoomEl.querySelector('.bz-core');
-    if (newCore && prevScroll) newCore.scrollTop = prevScroll;
+    updateBlockZoomStep();
+    if (ns.observeSubMap) ns.observeSubMap(zoomEl.querySelector('#bz-map-canvas'), redrawSubMapArrows);
+    if (!isOps) requestAnimationFrame(redrawSubMapArrows);
     return true;
   }
 
-  Object.assign(ns, { parseFileInfo, renderSubCardHtml, wireSubCardUi, isBlockZoomActive: isZoomActive, renderBlockZoom });
+  Object.assign(ns, { parseFileInfo, renderSubCardHtml, wireSubCardUi, updateBlockZoomStep, redrawSubMapArrows, isBlockZoomActive: isZoomActive, renderBlockZoom });
 })(window.MapaArq);

@@ -12,6 +12,10 @@ window.MapaArq = window.MapaArq || {};
     impactBlockId: null,
     drawerTab: 'app',      // 'app' | 'infra'
     blockViewMode: 'zoom', // 'zoom' | 'drawer'
+    blockStepIndex: -1,
+    blockStepKey: '',
+    blockHoverIdx: -1,
+    blockTrail: [],
     hoveredId: null,
     tourIndex: -1,
     tourPlaying: false,

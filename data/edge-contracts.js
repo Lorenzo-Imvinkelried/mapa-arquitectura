@@ -141,6 +141,13 @@ window.MapaArq.EDGE_CONTRACTS = {
  * Sobrescrituras específicas de contrato cuando un camino concreto está seleccionado.
  */
 window.MapaArq.FLOW_EDGE_CONTRACTS = {
+  'pedidos-crear': {
+    'e-ped-db': {
+      endpoint: 'PedidoRepositorio.save(pedido) → INSERT pedidos + INSERT item_pedidos (CascadeType.ALL)',
+      request: 'Guarda cabecera (cliente_id, estado="CREADO", monto_total, fechas) y sus ítems para obtener el pedido.id antes de reservar stock',
+      response: 'Pedido guardado con ID autogenerado listo para invocar a Inventario (:8081)'
+    }
+  },
   'pedidos-rollback': {
     'e-ped-inv': {
       endpoint: '1° POST /api/inventario/reservas (falla) → 2° DELETE /api/inventario/pedidos/{id}/reservas (compensa)',

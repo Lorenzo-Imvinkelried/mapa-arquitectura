@@ -124,12 +124,25 @@ window.MapaArq = window.MapaArq || {};
       else if (ns.state.historyOpen) { ns.state.historyOpen = false; ns.renderHistory(); }
       else if (ns.state.uiPreviewMode === 'modal' && ns.closeUiPreview) ns.closeUiPreview();
       else if (ns.state.impactBlockId && ns.clearImpact) ns.clearImpact();
-      else if (ns.state.selectedId || ns.state.selectedEdgeId) { ns.state.selectedId = null; ns.state.selectedEdgeId = null; renderApp(); }
+      else if (ns.state.selectedId || ns.state.selectedEdgeId) {
+        if (ns.state.selectedId && Array.isArray(ns.state.blockTrail) && ns.state.blockTrail.length > 1) {
+          ns.state.blockTrail.pop();
+          ns.state.selectedId = ns.state.blockTrail[ns.state.blockTrail.length - 1];
+        } else {
+          ns.state.selectedId = null; ns.state.selectedEdgeId = null; ns.state.blockTrail = [];
+        }
+        renderApp();
+      }
       else if (ns.state.tourIndex >= 0) ns.stopTour();
       else if (ns.state.selectedFlowId && ns.selectFlow) ns.selectFlow(null);
       else if (ns.state.uiPreviewMode === 'split' && ns.closeUiPreview) ns.closeUiPreview();
-    } else if (ns.state.tourIndex >= 0 && e.key === 'ArrowRight') ns.stepTour(1);
-    else if (ns.state.tourIndex >= 0 && e.key === 'ArrowLeft') ns.stepTour(-1);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ns.state.searchOpen || ns.state.promptOpen || ns.state.historyOpen) return;
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      if (ns.isBlockZoomActive && ns.isBlockZoomActive()) { e.preventDefault(); ns.stepBlockTour && ns.stepBlockTour(delta); }
+      else if (ns.state.tourIndex >= 0) { e.preventDefault(); ns.stepTour(delta); }
+    }
   });
 
   function applyTheme(theme) {
