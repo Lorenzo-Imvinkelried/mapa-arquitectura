@@ -50,21 +50,18 @@ window.MapaArq = window.MapaArq || {};
     return geom('h', r1, r2);
   }
 
-  function centerOnMainGrid(cols, rows, pos, links) {
-    const m = ns.META || {}, gc = Math.max(m.gridCols || 4, cols), gr = Math.max(m.gridRows || 3, rows);
-    const oc = Math.floor((gc - cols) / 2), or = Math.floor((gr - rows) / 2);
-    return { cols: gc, rows: gr, pos: pos.map((p) => ({ col: p.col + oc, row: p.row + or })), links };
-  }
-
   function buildSubMapLayout(blockId, tab, items) {
     const n = items.length, cfg = ns.BLOCK_MAPS && ns.BLOCK_MAPS[blockId] && ns.BLOCK_MAPS[blockId][tab];
+    const mainCols = (ns.META && ns.META.gridCols) || 4;
     if (cfg && Array.isArray(cfg.pos) && cfg.pos.length === n) {
-      return centerOnMainGrid(cfg.cols || Math.max(...cfg.pos.map((p) => p.col)), cfg.rows || Math.max(...cfg.pos.map((p) => p.row)), cfg.pos, cfg.links || []);
+      const cols = cfg.cols || Math.max(...cfg.pos.map((p) => p.col));
+      const rows = cfg.rows || Math.max(...cfg.pos.map((p) => p.row));
+      return { cols, rows, mainCols: Math.max(mainCols, cols), pos: cfg.pos, links: cfg.links || [] };
     }
     const cols = n <= 1 ? 1 : (n <= 3 ? n : (n === 4 ? 2 : 3)), rows = Math.max(1, Math.ceil(n / cols));
     const pos = items.map((_, i) => ({ col: Math.floor(i / cols) % 2 === 1 ? (cols - (i % cols)) : ((i % cols) + 1), row: Math.floor(i / cols) + 1 }));
     const links = tab === 'app' ? items.slice(0, -1).map((_, i) => ({ from: i, to: i + 1, label: 'sigue →', route: 'auto' })) : [];
-    return centerOnMainGrid(cols, rows, pos, links);
+    return { cols, rows, mainCols: Math.max(mainCols, cols), pos, links };
   }
 
   function getSubFocusNeighbors(layout, focusIdx) {

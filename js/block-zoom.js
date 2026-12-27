@@ -28,7 +28,6 @@ window.MapaArq = window.MapaArq || {};
     const parsed = parseFileInfo(item.file);
     const syms = Array.isArray(item.symbols) ? item.symbols : parsed.symbols;
     const stepTag = isApp ? `#${idx + 1}` : 'Infra';
-    const symsHtml = syms.length ? `<div class="sb-syms">${syms.map((s) => `<span class="sb-sym">${ns.escapeHtml(s)}</span>`).join('')}</div>` : '';
     const ideUrl = ns.buildIdeUrl ? ns.buildIdeUrl(parsed.fileName, item.line) : null;
     const shortName = parsed.fileName.split('/').pop() || parsed.fileName;
     const fileLabel = `${shortName}${item.line ? `:${item.line}` : ''}`;
@@ -38,10 +37,21 @@ window.MapaArq = window.MapaArq || {};
       : `<span class="sb-file" title="${ns.escapeHtml(item.file || '')}">${ns.escapeHtml(fileLabel)}</span>`;
     const uiLink = isApp ? resolveSubUi(item, blockId) : null;
     const spotLabel = uiLink ? `${cleanTitle(item.title)} (${shortName})` : '';
+    const hoverAttr = uiLink ? ` data-sb-hover-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-hover-label="${ns.escapeHtml(spotLabel)}"` : '';
+    if (pos) {
+      const footTxt = syms.length ? syms.join(' · ') : (uiLink ? `UI: ${uiLink.label}` : parsed.fileName);
+      return `
+        <article class="sb-card sb-map-card${isApp ? '' : ' is-infra'}" data-sb-idx="${idx}" style="grid-column:${pos.col};grid-row:${pos.row}"${hoverAttr}>
+          <div class="sb-top"><span class="sb-step">${ns.escapeHtml(stepTag)}</span>${fileHtml}</div>
+          <div class="sb-title">${ns.escapeHtml(cleanTitle(item.title))}</div>
+          <div class="sb-desc">${ns.escapeHtml(item.desc || '')}</div>
+          <div class="sb-foot-line" title="${ns.escapeHtml(footTxt)}">${ns.escapeHtml(footTxt)}</div>
+        </article>`;
+    }
+    const symsHtml = syms.length ? `<div class="sb-syms">${syms.map((s) => `<span class="sb-sym">${ns.escapeHtml(s)}</span>`).join('')}</div>` : '';
     const uiBtnHtml = uiLink ? `<div class="sb-foot"><button type="button" class="sb-ui-btn" data-sb-ui-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-ui-label="${ns.escapeHtml(spotLabel)}">UI: ${ns.escapeHtml(uiLink.label)} →</button></div>` : '';
-    const gridStyle = pos ? ` style="grid-column:${pos.col};grid-row:${pos.row}"` : '';
     return `
-      <article class="sb-card" data-sb-idx="${idx}"${gridStyle}${uiLink ? ` data-sb-hover-sel="${ns.escapeHtml(uiLink.sel)}" data-sb-hover-label="${ns.escapeHtml(spotLabel)}"` : ''}>
+      <article class="sb-card" data-sb-idx="${idx}"${hoverAttr}>
         <div class="sb-top"><span class="sb-step">${ns.escapeHtml(stepTag)}</span>${fileHtml}</div>
         <div class="sb-title">${ns.escapeHtml(cleanTitle(item.title))}</div>
         ${symsHtml}
@@ -118,10 +128,10 @@ window.MapaArq = window.MapaArq || {};
 
   function renderBlockFlowBar(flowBarEl) {
     if (!flowBarEl || !isZoomActive()) return false;
-    const block = ns.getBlock(ns.state.selectedId), meta = ns.META || {};
+    const block = ns.getBlock(ns.state.selectedId);
     const { allFiles, hasOps } = syncBlockMeta(block);
     const activeTab = ns.state.drawerTab, isOps = activeTab === 'ops';
-    const opsLbl = allFiles.schema ? 'Tablas y reglas' : 'Reglas y debug';
+    const opsLbl = allFiles.schema ? 'Tablas y reglas' : 'Reglas';
     const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
 
     flowBarEl.classList.remove('hidden', 'has-flow', 'has-impact');
@@ -134,8 +144,8 @@ window.MapaArq = window.MapaArq || {};
       </div>
       <div class="bz-head-right">
         <div class="bz-tabs">
-          <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">${ns.escapeHtml(meta.drawerAppTabLabel || 'Adentro')} (${allFiles.app.length})</button>
-          <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">${ns.escapeHtml(meta.drawerInfraTabLabel || 'Infra')} (${allFiles.infra.length})</button>
+          <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">Adentro (${allFiles.app.length})</button>
+          <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">Infra (${allFiles.infra.length})</button>
           ${hasOps ? `<button type="button" class="${isOps ? 'active' : ''}" data-bz-tab="ops">${opsLbl}</button>` : ''}
         </div>
         ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Interfaz →</button>' : ''}
@@ -171,10 +181,12 @@ window.MapaArq = window.MapaArq || {};
     const files = activeTab === 'infra' ? allFiles.infra : allFiles.app;
     activeLayout = isOps ? null : (ns.buildSubMapLayout ? ns.buildSubMapLayout(block.id, activeTab, files) : { cols: 4, rows: 3, pos: files.map((_, i) => ({ col: i + 1, row: 1 })), links: [] });
 
+    const rowCls = activeLayout && activeLayout.rows <= 2 ? ` rows-${activeLayout.rows}` : '';
+    const gridVars = activeLayout ? `--sub-cols:${activeLayout.cols};--sub-rows:${activeLayout.rows};--main-cols:${activeLayout.mainCols || 4}` : '';
     zoomEl.style.setProperty('--svc-color', block.color || '#3b82f6');
     zoomEl.innerHTML = isOps
       ? `<div class="bz-ops-panel">${renderZoomSchemaHtml(allFiles.schema)}${renderBlockOpsHtml(block.id)}</div>`
-      : `<div id="bz-map-canvas" class="bz-map-canvas"><div class="bz-map-grid" style="--sub-cols:${activeLayout.cols};--sub-rows:${activeLayout.rows}">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id, activeLayout.pos[i])).join('')}</div><svg id="bz-map-arrows" class="bz-map-arrows"></svg></div>`;
+      : `<div id="bz-map-canvas" class="bz-map-canvas"><div class="bz-map-grid${rowCls}" style="${gridVars}">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id, activeLayout.pos[i])).join('')}</div><svg id="bz-map-arrows" class="bz-map-arrows"></svg></div>`;
 
     wireSubCardUi(zoomEl);
     updateBlockZoomStep();

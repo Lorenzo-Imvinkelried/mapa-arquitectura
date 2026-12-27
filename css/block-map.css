@@ -1,4 +1,4 @@
-/* Nivel 2: sub-mapa con la misma grilla, tamaño de tarjetas y proporciones exactas que el Mapa General */
+/* Nivel 2: sub-mapa con exactamente el mismo formato, tamaño y proporciones de tarjetas que el Mapa General */
 .block-zoom.bz-fullmap {
   background: transparent;
   border: none;
@@ -10,9 +10,14 @@
 
 .flow-bar.has-block {
   border-left: 3px solid var(--svc-color, var(--accent));
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
+.flow-bar.has-block .bz-head-left { flex: 1 1 auto; min-width: 0; gap: 8px; }
+.flow-bar.has-block .bz-head-right { flex-wrap: wrap; gap: 5px; }
+.flow-bar.has-block .drawer-badge { white-space: nowrap; }
 
-.bz-crumb { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.bz-crumb { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; min-width: 0; }
 .bz-crumb-sep { color: var(--muted); font-size: 0.72rem; user-select: none; }
 .bz-crumb-btn {
   background: var(--surface-2);
@@ -22,11 +27,12 @@
   font-size: 0.72rem;
   font-weight: 600;
   border-radius: var(--r-sm);
+  white-space: nowrap;
 }
 .bz-crumb-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-3); }
 .bz-crumb-btn.current { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent); cursor: default; }
 
-/* Canvas y grilla idénticos a .diagram-canvas y .diagram-grid (mismas celdas 4×3, gaps y tarjetas) */
+/* Canvas y grilla idénticos a .diagram-canvas / .diagram-grid (ancho exacto de 1 celda del Mapa General, centrado) */
 .bz-map-canvas {
   flex: 1;
   min-height: 0;
@@ -43,17 +49,23 @@
 }
 
 .bz-map-grid {
+  --col-gap: clamp(54px, 5vw, 88px);
+  --row-gap: clamp(24px, 4vh, 52px);
+  --card-w: calc((100% - (var(--main-cols, 4) - 1) * var(--col-gap)) / var(--main-cols, 4));
   position: relative;
   z-index: 2;
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(var(--sub-cols, 4), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sub-cols, 3), minmax(0, var(--card-w)));
   grid-template-rows: repeat(var(--sub-rows, 3), minmax(0, 1fr));
-  column-gap: clamp(54px, 5vw, 88px);
-  row-gap: clamp(32px, 4.4vh, 56px);
+  column-gap: var(--col-gap);
+  row-gap: var(--row-gap);
+  justify-content: center;
   align-items: stretch;
 }
+.bz-map-grid.rows-1 { grid-template-rows: minmax(0, clamp(146px, 44%, 204px)); align-content: center; }
+.bz-map-grid.rows-2 { grid-template-rows: repeat(2, minmax(0, min(44%, 204px))); align-content: center; }
 
 .bz-map-arrows {
   position: absolute;
@@ -65,25 +77,72 @@
   overflow: visible;
 }
 
-.bz-map-canvas .sb-card {
+/* Tarjeta interna con exactamente los mismos 4 bloques y tipografía que .svc-card */
+.bz-map-canvas .sb-map-card {
   position: relative;
   z-index: 2;
   height: 100%;
   padding: clamp(10px, 1.2vh, 14px) clamp(12px, 1.1vw, 15px);
-  gap: 6px;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
+  gap: 5px;
+  overflow: hidden;
 }
-.bz-map-canvas .sb-file { font-size: 0.66rem; }
-.bz-map-canvas .sb-title { font-size: clamp(0.92rem, 1.1vw, 1.04rem); letter-spacing: -0.02em; line-height: 1.18; }
-.bz-map-canvas .sb-syms { max-height: 40px; overflow: hidden; }
+.bz-map-canvas .sb-map-card.is-infra { background: var(--surface-2); border-style: dashed; border-top-style: solid; }
+.bz-map-canvas .sb-top { flex-shrink: 0; flex-wrap: nowrap; }
+.bz-map-canvas .sb-step {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--svc-color, var(--accent));
+  padding: 2px 7px;
+}
+.bz-map-canvas .sb-file {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 78%;
+  word-break: normal;
+}
+.bz-map-canvas .sb-title {
+  flex-shrink: 0;
+  font-size: clamp(0.9rem, 1.08vw, 1.04rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .bz-map-canvas .sb-desc {
+  flex: 1 1 0;
+  min-height: 0;
   font-size: clamp(0.74rem, 0.86vw, 0.81rem);
+  color: var(--muted);
   line-height: 1.38;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.bz-map-canvas .sb-foot-line {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sb-card.sb-linked { opacity: 0.56; border-color: var(--border-strong); }
@@ -94,9 +153,9 @@
   border-top-color: var(--svc-color, var(--accent));
   background: var(--surface-2);
   opacity: 1;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
-.sb-card.sb-active .sb-step { background: var(--text); color: var(--bg); }
+.sb-card.sb-active .sb-step { background: var(--text); color: var(--bg); border-color: var(--text); }
 .sb-card.sb-dim { opacity: 0.22; }
 .sb-card.sb-dim:hover, .sb-card.sb-linked:hover { opacity: 0.92; }
 .block-zoom.bz-fullmap ~ .tour-bar { min-height: 58px; }
@@ -114,8 +173,15 @@
   gap: 14px;
 }
 
-body.has-ui-split .bz-map-grid { column-gap: 32px; row-gap: 28px; }
+body.has-ui-split .bz-map-grid { --col-gap: 28px; --row-gap: 24px; }
+body.has-ui-split .flow-bar.has-block .drawer-badge { display: none; }
+@media (max-height: 680px) {
+  .bz-map-canvas { padding: 12px; }
+  .bz-map-canvas .sb-map-card { padding: 8px 11px; gap: 4px; }
+  .bz-map-canvas .sb-desc { -webkit-line-clamp: 2; line-height: 1.32; }
+}
 @media (max-width: 960px) {
+  .flow-bar.has-block .drawer-badge { display: none; }
   .bz-map-canvas { overflow-y: auto; }
   .bz-map-grid { grid-template-columns: 1fr !important; grid-template-rows: auto !important; height: auto; row-gap: 10px; }
   .bz-map-grid .sb-card { grid-column: auto !important; grid-row: auto !important; height: auto; }
