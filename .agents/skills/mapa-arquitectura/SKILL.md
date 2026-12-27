@@ -14,7 +14,7 @@ Esta skill guía al agente para adaptar `mapa-arquitectura/` a **cualquier repos
 
 1. **Simple al primer vistazo (0 scroll, 0 zoom):** Nivel 1 en grilla fija (`3×2` a `5×3`, **4–12 bloques**) y Nivel 2 como **otro mapa a pantalla completa** dentro de cada bloque con breadcrumb (`← Mapa general › Bloque`), tira compacta de vecinos y pestaña separada para tablas/reglas.
 2. **Capas de acción y aprendizaje visual bajo demanda:**
-   - **Flujo de datos en vivo (`data/block-traces.js` + `data/block-maps.js`):** paquetes animados sobre flechas SVG (verde entrante, azul saliente) + barra `←`/`→` que muestra `ENTRA → HACE (Archivo:línea exacta ↗) → SALE` sin mover el mapa general de fondo.
+   - **Simulador de grafo modal + flujo de datos en vivo (`Simulador` · `data/block-traces.js` + `data/block-maps.js`):** modal con nodos vectoriales (PC, servidores, BD y componentes internos) donde `→`/`Espacio` dispara el paquete JSON sobre cada arista y muestra en vivo `ENTRA → HACE (Archivo:línea exacta ↗) → SALE` (funciona en Nivel 1 y Nivel 2 automáticamente).
    - **Buscador global (`Ctrl+K`):** indexa bloques, archivos, funciones, endpoints, errores HTTP, tablas BD y síntomas de debugging.
    - **Día 1 (`data/ops.js`):** comandos copiables de arranque/tests, variables `.env`, los 3 flujos críticos, invariantes del repo y guía *"si falla X → mirá Y"*.
    - **Análisis de impacto (`Impacto`):** resalta dependencias directas (rojo), indirectas (ámbar), caminos afectados y tests obligatorios al tocar cualquier bloque.

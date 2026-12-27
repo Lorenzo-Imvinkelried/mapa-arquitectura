@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/block-zoom.css" />
   <link rel="stylesheet" href="css/block-map.css" />
   <link rel="stylesheet" href="css/data-flow-fx.css" />
+  <link rel="stylesheet" href="css/graph-sim.css" />
   <link rel="stylesheet" href="css/workbench.css" />
 </head>
 <body>
@@ -33,6 +34,7 @@
     </div>
 
     <div class="actions">
+      <button id="open-sim" type="button" class="action-btn" title="Abrir simulador de grafo interactivo (dispará datos con → o Espacio)">Simulador</button>
       <button id="toggle-ui-preview" type="button" class="action-btn hidden">Interfaz</button>
       <button id="open-prompt-top" type="button" class="action-btn">Prompt IA</button>
       <div class="more-wrap">
@@ -103,6 +105,7 @@
   </div>
   <div id="search-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Buscar"></div>
   <div id="prompt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Prompt IA"></div>
+  <div id="sim-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Simulador de flujo"></div>
 
   <!-- 1. Datos del proyecto (lo único que cambia al portar a otro repo) -->
   <script src="data/meta.js"></script>
@@ -129,7 +132,10 @@
   <script src="js/search.js"></script>
   <script src="js/flows.js"></script>
   <script src="js/inspectors.js"></script>
+  <script src="js/scene-icons.js"></script>
   <script src="js/data-flow-fx.js"></script>
+  <script src="js/graph-sim-model.js"></script>
+  <script src="js/graph-sim.js"></script>
   <script src="js/arrows.js"></script>
   <script src="js/diagram.js"></script>
   <script src="js/day1-view.js"></script>

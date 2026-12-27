@@ -35,6 +35,7 @@ mapa-arquitectura/
    > *"Leé `mapa-arquitectura/AGENTS.md` y adaptá `mapa-arquitectura/data/` a este repositorio."*
 3. Abrí `mapa-arquitectura/index.html` con doble clic:
    - Arrancá en **`Día 1`** para ver comandos, variables y los 3 flujos críticos.
+   - Tocá **`Simulador`** (en la barra superior o dentro de cualquier bloque) para abrir un **modal estilo grafo** con PC, servidores, bases y componentes; apretá **`→`** o **`Espacio`** para disparar el paquete JSON por las aristas y ver en vivo cómo se transforma (`Entra → Hace en línea X ↗ → Sale`).
    - Tocá cualquier bloque para entrar a su **mapa interno a pantalla completa** y movete con **`←`/`→`** viendo **qué dato entra, en qué línea exacta se transforma (`↗`) y qué dato sale**, con paquetes animados viajando sobre las flechas.
    - Apretá **`Ctrl+K`** para encontrar al instante cualquier archivo, endpoint, tabla o error.
    - Tocá un bloque → **`Impacto`** para saber qué rompés antes de editar, o **`Prompt IA`** para copiar el contexto exacto del ticket.

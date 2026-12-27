@@ -22,6 +22,7 @@ window.MapaArq = window.MapaArq || {};
     historyOpen: false,
     searchOpen: false,
     promptOpen: false,
+    simOpen: false,
     ideScheme: 'antigravity-ide', // 'antigravity-ide' | 'antigravity' | 'vscode' | 'cursor' | 'windsurf'
     uiPreviewMode: 'closed',
     uiHighlightActions: true,

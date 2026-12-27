@@ -1,6 +1,6 @@
 # Instrucciones para agentes (`mapa-arquitectura/`)
 
-Esta carpeta es un **workbench portable de ingeniería y arquitectura** (1 sola pantalla, mapa general + sub-mapa a pantalla completa dentro de cada bloque con `←`/`→`, paquetes animados + tira visual `ENTRA → HACE (Archivo:línea ↗) → SALE`, buscador `Ctrl+K`, vista `Día 1`, análisis de impacto "¿qué rompo?", generador `Prompt IA`, links directos al IDE, simulador UI y tooltips).
+Esta carpeta es un **workbench portable de ingeniería y arquitectura** (1 sola pantalla, mapa general + sub-mapa a pantalla completa dentro de cada bloque con `←`/`→`, **Simulador modal estilo grafo** que dispara paquetes JSON con `→`/`Espacio`, tira visual `ENTRA → HACE (Archivo:línea ↗) → SALE`, buscador `Ctrl+K`, vista `Día 1`, análisis de impacto "¿qué rompo?", generador `Prompt IA`, links directos al IDE, simulador UI y tooltips).
 
 Antes de crear, adaptar o actualizar este mapa para el repositorio actual:
 

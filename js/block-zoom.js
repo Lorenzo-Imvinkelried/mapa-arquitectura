@@ -167,6 +167,7 @@ window.MapaArq = window.MapaArq || {};
             ${hasOps ? `<button type="button" class="${isOps ? 'active' : ''}" data-bz-tab="ops">${opsLbl}</button>` : ''}
           </div>
           ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Interfaz →</button>' : ''}
+          <button type="button" id="bz-sim" class="bz-mode-btn">Simulador</button>
           <button type="button" id="bz-impact" class="bz-mode-btn">Impacto</button>
           <button type="button" id="bz-prompt" class="bz-mode-btn">Prompt IA</button>
           <button type="button" id="bz-to-drawer" class="bz-mode-btn">Panel</button>
@@ -178,6 +179,7 @@ window.MapaArq = window.MapaArq || {};
     document.getElementById('bz-back').addEventListener('click', () => { ns.state.selectedId = null; ns.state.blockTrail = []; ns.state.uiFocusSel = null; ns.renderApp(); });
     zoomEl.querySelectorAll('[data-bz-crumb]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.bzCrumb); ns.state.blockTrail = ns.state.blockTrail.slice(0, i + 1); ns.state.selectedId = ns.state.blockTrail[i]; ns.renderApp(); }));
     document.getElementById('bz-to-drawer').addEventListener('click', () => { ns.state.blockViewMode = 'drawer'; ns.renderApp(); });
+    document.getElementById('bz-sim').addEventListener('click', () => ns.openSimModal && ns.openSimModal());
     document.getElementById('bz-impact').addEventListener('click', () => ns.startImpact && ns.startImpact(block.id));
     document.getElementById('bz-prompt').addEventListener('click', () => ns.openPromptModal && ns.openPromptModal({ blockIds: [block.id] }));
     const uiBtn = document.getElementById('bz-open-ui');

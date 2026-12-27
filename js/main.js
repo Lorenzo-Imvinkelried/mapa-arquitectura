@@ -13,6 +13,7 @@ window.MapaArq = window.MapaArq || {};
   const moreBtn = document.getElementById('toggle-more');
   const moreMenuEl = document.getElementById('more-menu');
   const tourBtn = document.getElementById('toggle-tour');
+  const simBtn = document.getElementById('open-sim');
   const uiPreviewBtn = document.getElementById('toggle-ui-preview');
   const historyBtn = document.getElementById('toggle-history');
   const themeBtn = document.getElementById('toggle-theme');
@@ -117,6 +118,15 @@ window.MapaArq = window.MapaArq || {};
       if (ns.state.searchOpen) ns.closeSearch(); else if (ns.openSearch) ns.openSearch();
       return;
     }
+    if (ns.state.simOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); ns.closeSimModal && ns.closeSimModal(); return; }
+      const tag = e.target && e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); ns.stepSim && ns.stepSim(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); ns.stepSim && ns.stepSim(-1); }
+      else if (e.key.toLowerCase() === 'r') { e.preventDefault(); ns.resetSim && ns.resetSim(); }
+      return;
+    }
     if (e.key === 'Escape') {
       closeMore();
       if (ns.state.searchOpen && ns.closeSearch) ns.closeSearch();
@@ -163,6 +173,7 @@ window.MapaArq = window.MapaArq || {};
   let savedTheme = 'dark', savedIde = (ns.META && ns.META.ideScheme) || 'antigravity-ide';
   try { savedTheme = localStorage.getItem('mapa-arq-theme') || 'dark'; savedIde = localStorage.getItem('mapa-arq-ide-pref') || savedIde; } catch (_) {}
   applyTheme(savedTheme); applyIde(savedIde, false);
+  if (simBtn && ns.openSimModal) simBtn.addEventListener('click', ns.openSimModal);
   if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
   if (ideBtn) ideBtn.addEventListener('click', () => {
     const list = ns.IDE_LIST || [];
