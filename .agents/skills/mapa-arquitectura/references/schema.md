@@ -22,8 +22,9 @@ Todos los archivos registran propiedades sobre `window.MapaArq = window.MapaArq 
 
 ## 3. `data/block-files.js` → `window.MapaArq.BLOCK_FILES`
 
-Al tocar un bloque se abre el zoom en sub-bloques (`js/block-zoom.js`).
+Al tocar un bloque se abre el sub-mapa interno (`js/block-zoom.js` + `js/block-map.js`) reutilizando la misma barra superior (`#flow-bar`) y la misma grilla fija `META.gridCols × META.gridRows`.
 - `app` ("Cómo trabaja adentro"): piezas en **tiempo de ejecución** en orden real (en BD: repositorio/queries → entidades → estados). En clases multi-método apuntá `line` a la declaración de clase/interfaz y listá todas sus operaciones clave `(fn1, fn2, ...)` para no sugerir que solo se ejecuta un método aislado.
+- En `desc`, dejá explícito **qué entra, qué hace y con quién habla** (aclarando si es un cliente HTTP externo que no toca BD, un mapper JSON ↔ entidad, o un repositorio SQL).
 - `infra` ("Build, BD y tests"): build, configuración, migraciones SQL/seeds, scripts de inicialización y tests.
 - Incluí `line` real + ruta relativa sin espacios/`+`/`·`/`*` para abrir directo en el IDE, y `uiSel`/`uiLabel` honestos con lo que muestra la UI:
 

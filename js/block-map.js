@@ -14,13 +14,10 @@ window.MapaArq = window.MapaArq || {};
     let d = `M ${points[0].x} ${points[0].y}`;
     for (let i = 1; i < points.length - 1; i += 1) {
       const p = points[i - 1], c = points[i], n = points[i + 1];
-      const d1 = Math.hypot(c.x - p.x, c.y - p.y), d2 = Math.hypot(n.x - c.x, n.y - c.y);
-      const r = Math.min(radius, d1 / 2, d2 / 2);
-      if (r < 1) { d += ` L ${c.x} ${c.y}`; continue; }
-      d += ` L ${c.x - ((c.x - p.x) / d1) * r} ${c.y - ((c.y - p.y) / d1) * r} Q ${c.x} ${c.y} ${c.x + ((n.x - c.x) / d2) * r} ${c.y + ((n.y - c.y) / d2) * r}`;
+      const d1 = Math.hypot(c.x - p.x, c.y - p.y), d2 = Math.hypot(n.x - c.x, n.y - c.y), r = Math.min(radius, d1 / 2, d2 / 2);
+      d += r < 1 ? ` L ${c.x} ${c.y}` : ` L ${c.x - ((c.x - p.x) / d1) * r} ${c.y - ((c.y - p.y) / d1) * r} Q ${c.x} ${c.y} ${c.x + ((n.x - c.x) / d2) * r} ${c.y + ((n.y - c.y) / d2) * r}`;
     }
-    const last = points[points.length - 1];
-    return `${d} L ${last.x} ${last.y}`;
+    return `${d} L ${points[points.length - 1].x} ${points[points.length - 1].y}`;
   }
 
   function relRect(el, cr) {
@@ -53,20 +50,21 @@ window.MapaArq = window.MapaArq || {};
     return geom('h', r1, r2);
   }
 
+  function centerOnMainGrid(cols, rows, pos, links) {
+    const m = ns.META || {}, gc = Math.max(m.gridCols || 4, cols), gr = Math.max(m.gridRows || 3, rows);
+    const oc = Math.floor((gc - cols) / 2), or = Math.floor((gr - rows) / 2);
+    return { cols: gc, rows: gr, pos: pos.map((p) => ({ col: p.col + oc, row: p.row + or })), links };
+  }
+
   function buildSubMapLayout(blockId, tab, items) {
-    const n = items.length;
-    const cfg = ns.BLOCK_MAPS && ns.BLOCK_MAPS[blockId] && ns.BLOCK_MAPS[blockId][tab];
+    const n = items.length, cfg = ns.BLOCK_MAPS && ns.BLOCK_MAPS[blockId] && ns.BLOCK_MAPS[blockId][tab];
     if (cfg && Array.isArray(cfg.pos) && cfg.pos.length === n) {
-      return { cols: cfg.cols || Math.max(...cfg.pos.map((p) => p.col)), rows: cfg.rows || Math.max(...cfg.pos.map((p) => p.row)), pos: cfg.pos, links: Array.isArray(cfg.links) ? cfg.links : [] };
+      return centerOnMainGrid(cfg.cols || Math.max(...cfg.pos.map((p) => p.col)), cfg.rows || Math.max(...cfg.pos.map((p) => p.row)), cfg.pos, cfg.links || []);
     }
-    const cols = n <= 1 ? 1 : (n <= 3 ? n : (n === 4 ? 2 : 3));
-    const rows = Math.max(1, Math.ceil(n / cols));
-    const pos = items.map((_, i) => {
-      const r = Math.floor(i / cols), c = i % cols;
-      return { col: r % 2 === 1 ? (cols - c) : (c + 1), row: r + 1 };
-    });
+    const cols = n <= 1 ? 1 : (n <= 3 ? n : (n === 4 ? 2 : 3)), rows = Math.max(1, Math.ceil(n / cols));
+    const pos = items.map((_, i) => ({ col: Math.floor(i / cols) % 2 === 1 ? (cols - (i % cols)) : ((i % cols) + 1), row: Math.floor(i / cols) + 1 }));
     const links = tab === 'app' ? items.slice(0, -1).map((_, i) => ({ from: i, to: i + 1, label: 'sigue →', route: 'auto' })) : [];
-    return { cols, rows, pos, links };
+    return centerOnMainGrid(cols, rows, pos, links);
   }
 
   function getSubFocusNeighbors(layout, focusIdx) {

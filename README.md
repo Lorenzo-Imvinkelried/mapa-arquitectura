@@ -35,8 +35,8 @@ mapa-arquitectura/
    > *"Leé `mapa-arquitectura/AGENTS.md` y adaptá `mapa-arquitectura/data/` a este repositorio."*
 3. Abrí `mapa-arquitectura/index.html` con doble clic:
    - Arrancá en **`Día 1`** para ver comandos, variables y los 3 flujos críticos.
-   - Tocá **`Simulador`** (en la barra superior o dentro de cualquier bloque) para abrir un **modal estilo grafo** con PC, servidores, bases y componentes; apretá **`→`** o **`Espacio`** para disparar el paquete JSON por las aristas y ver en vivo cómo se transforma (`Entra → Hace en línea X ↗ → Sale`).
-   - Tocá cualquier bloque para entrar a su **mapa interno a pantalla completa** y movete con **`←`/`→`** viendo **qué dato entra, en qué línea exacta se transforma (`↗`) y qué dato sale**, con paquetes animados viajando sobre las flechas.
+   - Tocá **`Simulador`** (en la barra superior o dentro de cualquier bloque) para abrir el **modal estilo grafo** (PC, servidores, bases y componentes): el 1er `→` / `Espacio` muestra el **dato completo estático** para leerlo, el 2do `→` lo **dispara lentamente** por la arista (ida azul y respuesta verde en orden real de pila) y otro `→` lo acelera.
+   - Tocá cualquier bloque para entrar a su **sub-mapa del mismo tamaño y grilla que el Mapa General** y movete con **`←`/`→`** viendo **qué dato entra, en qué línea exacta se transforma (`↗`) y qué dato sale**.
    - Apretá **`Ctrl+K`** para encontrar al instante cualquier archivo, endpoint, tabla o error.
    - Tocá un bloque → **`Impacto`** para saber qué rompés antes de editar, o **`Prompt IA`** para copiar el contexto exacto del ticket.
    - Hacé clic en cualquier archivo o línea para abrirlo directo en **Antigravity IDE / Antigravity / VS Code / Cursor / Windsurf** (configurable en `Más`).

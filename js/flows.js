@@ -92,6 +92,8 @@ window.MapaArq = window.MapaArq || {};
 
   function renderFlowBar() {
     if (!flowBarEl) return;
+    if (ns.state.view === 'live' && ns.renderBlockFlowBar && ns.renderBlockFlowBar(flowBarEl)) return;
+    flowBarEl.classList.remove('has-block');
     const meta = ns.META || {};
     const flows = Array.isArray(ns.FLOWS) ? ns.FLOWS : [];
     const enabled = meta.enableFlows !== false && flows.length > 0 && ns.state.view === 'live';

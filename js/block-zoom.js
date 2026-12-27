@@ -1,8 +1,8 @@
 window.MapaArq = window.MapaArq || {};
 
 /**
- * Nivel 2 visual: mapa interno a pantalla completa (0 scroll, grilla + flechas SVG)
- * con breadcrumb, saltos a bloques vecinos, links al IDE y pestaña de tablas/reglas.
+ * Nivel 2 visual: mapa interno que ocupa exactamente el mismo tamaño que el Mapa General.
+ * Reutiliza la barra superior (#flow-bar) con "← Mapa general" + pestañas sin agregar cajas extra.
  */
 (function (ns) {
   const zoomEl = document.getElementById('block-zoom');
@@ -104,27 +104,53 @@ window.MapaArq = window.MapaArq || {};
     return `<div><div class="bz-sec-head"><span>Tablas y relaciones en base de datos</span></div><div class="bz-schema-grid">${tables}</div>${(rels || states) ? `<div class="bz-meta-list">${rels}${states}</div>` : ''}</div>`;
   }
 
-  function renderConnBarHtml(incoming, outgoing) {
-    if (!incoming.length && !outgoing.length) return '';
-    const pill = (edges, dir) => edges.map((e) => {
-      const o = ns.getBlock(dir === 'in' ? e.from : e.to);
-      return o ? `<button type="button" class="bz-jump-pill" data-bz-jump="${ns.escapeHtml(o.id)}" style="--nb-c:${ns.escapeHtml(o.color || '#64748b')}">${ns.escapeHtml(o.title)} <span>(${ns.escapeHtml(e.label)})</span></button>` : '';
-    }).join('');
-    const inHtml = incoming.length ? `<div class="bz-conn-grp"><span class="bz-conn-lbl in">← Entra:</span>${pill(incoming, 'in')}</div>` : '';
-    const outHtml = outgoing.length ? `<div class="bz-conn-grp"><span class="bz-conn-lbl out">Sale →:</span>${pill(outgoing, 'out')}</div>` : '';
-    return `<div class="bz-connbar">${inHtml}${outHtml}</div>`;
-  }
-
-  function jumpToBlock(nextId) {
-    const trail = Array.isArray(ns.state.blockTrail) ? [...ns.state.blockTrail] : [];
-    const pos = trail.indexOf(nextId);
-    ns.state.blockTrail = pos >= 0 ? trail.slice(0, pos + 1) : [...trail, nextId];
-    ns.state.selectedId = nextId; ns.state.blockHoverIdx = -1; ns.state.uiFocusSel = null;
-    ns.renderApp();
-  }
-
   function isZoomActive() {
     return Boolean(ns.state.view === 'live' && ns.state.selectedId && !ns.state.selectedEdgeId && ns.state.blockViewMode === 'zoom' && ns.getBlock(ns.state.selectedId));
+  }
+
+  function syncBlockMeta(block) {
+    const allFiles = ns.getBlockFiles(block.id);
+    if (!Array.isArray(ns.state.blockTrail) || ns.state.blockTrail[ns.state.blockTrail.length - 1] !== block.id) ns.state.blockTrail = [block.id];
+    const hasOps = Boolean(allFiles.schema || (ns.OPS && ns.OPS.blockNotes && ns.OPS.blockNotes[block.id]));
+    if (ns.state.drawerTab === 'ops' && !hasOps) ns.state.drawerTab = 'app';
+    return { allFiles, hasOps };
+  }
+
+  function renderBlockFlowBar(flowBarEl) {
+    if (!flowBarEl || !isZoomActive()) return false;
+    const block = ns.getBlock(ns.state.selectedId), meta = ns.META || {};
+    const { allFiles, hasOps } = syncBlockMeta(block);
+    const activeTab = ns.state.drawerTab, isOps = activeTab === 'ops';
+    const opsLbl = allFiles.schema ? 'Tablas y reglas' : 'Reglas y debug';
+    const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
+
+    flowBarEl.classList.remove('hidden', 'has-flow', 'has-impact');
+    flowBarEl.classList.add('has-block');
+    flowBarEl.style.setProperty('--svc-color', block.color || '#3b82f6');
+    flowBarEl.innerHTML = `
+      <div class="bz-head-left">
+        ${ns.renderBreadcrumbHtml ? ns.renderBreadcrumbHtml(block.id) : '<button type="button" id="bz-back" class="bz-crumb-btn">← Mapa general</button>'}
+        <span class="drawer-badge">${ns.escapeHtml(block.badge)}</span>
+      </div>
+      <div class="bz-head-right">
+        <div class="bz-tabs">
+          <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">${ns.escapeHtml(meta.drawerAppTabLabel || 'Adentro')} (${allFiles.app.length})</button>
+          <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">${ns.escapeHtml(meta.drawerInfraTabLabel || 'Infra')} (${allFiles.infra.length})</button>
+          ${hasOps ? `<button type="button" class="${isOps ? 'active' : ''}" data-bz-tab="ops">${opsLbl}</button>` : ''}
+        </div>
+        ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Interfaz →</button>' : ''}
+        <button type="button" id="bz-impact" class="bz-mode-btn">Impacto</button>
+        <button type="button" id="bz-to-drawer" class="bz-mode-btn">Panel</button>
+      </div>`;
+
+    document.getElementById('bz-back').addEventListener('click', () => { ns.state.selectedId = null; ns.state.blockTrail = []; ns.state.uiFocusSel = null; ns.renderApp(); });
+    flowBarEl.querySelectorAll('[data-bz-crumb]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.bzCrumb); ns.state.blockTrail = ns.state.blockTrail.slice(0, i + 1); ns.state.selectedId = ns.state.blockTrail[i]; ns.renderApp(); }));
+    document.getElementById('bz-impact').addEventListener('click', () => ns.startImpact && ns.startImpact(block.id));
+    document.getElementById('bz-to-drawer').addEventListener('click', () => { ns.state.blockViewMode = 'drawer'; ns.renderApp(); });
+    const uiBtn = document.getElementById('bz-open-ui');
+    if (uiBtn && ns.openUiPreview) uiBtn.addEventListener('click', () => ns.openUiPreview('modal'));
+    flowBarEl.querySelectorAll('[data-bz-tab]').forEach((b) => b.addEventListener('click', () => { ns.state.drawerTab = b.dataset.bzTab; ns.renderApp(); }));
+    return true;
   }
 
   function renderBlockZoom() {
@@ -134,58 +160,22 @@ window.MapaArq = window.MapaArq || {};
     zoomEl.classList.toggle('bz-fullmap', active);
     if (!active) { zoomEl.dataset.renderKey = ''; activeLayout = null; if (ns.observeSubMap) ns.observeSubMap(null); return false; }
 
-    const block = ns.getBlock(ns.state.selectedId), meta = ns.META || {}, allFiles = ns.getBlockFiles(block.id);
-    if (!Array.isArray(ns.state.blockTrail) || ns.state.blockTrail[ns.state.blockTrail.length - 1] !== block.id) ns.state.blockTrail = [block.id];
-    const hasOps = Boolean(allFiles.schema || (ns.OPS && ns.OPS.blockNotes && ns.OPS.blockNotes[block.id]));
-    if (ns.state.drawerTab === 'ops' && !hasOps) ns.state.drawerTab = 'app';
-    const activeTab = ns.state.drawerTab;
-    const key = `${block.id}|${activeTab}|${ns.state.ideScheme}|${ns.state.selectedFlowId || ''}|${ns.state.blockTrail.join('>')}`;
+    const block = ns.getBlock(ns.state.selectedId);
+    const { allFiles } = syncBlockMeta(block);
+    const activeTab = ns.state.drawerTab, isOps = activeTab === 'ops';
+    const key = `${block.id}|${activeTab}|${ns.state.ideScheme}|${ns.state.selectedFlowId || ''}`;
     if (zoomEl.dataset.renderKey === key) { updateActiveSubBtns(zoomEl); updateBlockZoomStep(); return true; }
 
     zoomEl.dataset.renderKey = key;
     ns.state.blockHoverIdx = -1;
-    const isOps = activeTab === 'ops';
     const files = activeTab === 'infra' ? allFiles.infra : allFiles.app;
-    activeLayout = isOps ? null : (ns.buildSubMapLayout ? ns.buildSubMapLayout(block.id, activeTab, files) : { cols: 3, rows: 1, pos: files.map((_, i) => ({ col: i + 1, row: 1 })), links: [] });
-    const conns = ns.getVisibleConnections ? ns.getVisibleConnections() : (ns.CONNECTIONS || []);
-    const incoming = conns.filter((e) => e.to === block.id), outgoing = conns.filter((e) => e.from === block.id);
-    const uiCfg = ns.getUiPreviewConfig ? ns.getUiPreviewConfig() : null;
-    const opsLbl = allFiles.schema ? 'Tablas y reglas' : 'Reglas y debug';
-    const gridCls = activeLayout ? `bz-map-grid${activeLayout.rows === 1 ? ' single-row' : ''}${activeLayout.cols === 1 ? ' single-col' : ''}` : '';
-    const mainHtml = isOps
-      ? `<div class="bz-ops-panel">${renderZoomSchemaHtml(allFiles.schema)}${renderBlockOpsHtml(block.id)}</div>`
-      : `<div id="bz-map-canvas" class="bz-map-canvas"><div class="${gridCls}" style="--sub-cols:${activeLayout.cols};--sub-rows:${activeLayout.rows}">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id, activeLayout.pos[i])).join('')}</div><svg id="bz-map-arrows" class="bz-map-arrows"></svg></div>`;
+    activeLayout = isOps ? null : (ns.buildSubMapLayout ? ns.buildSubMapLayout(block.id, activeTab, files) : { cols: 4, rows: 3, pos: files.map((_, i) => ({ col: i + 1, row: 1 })), links: [] });
 
     zoomEl.style.setProperty('--svc-color', block.color || '#3b82f6');
-    zoomEl.innerHTML = `
-      <div class="bz-topstrip">
-        <div class="bz-head-left">${ns.renderBreadcrumbHtml ? ns.renderBreadcrumbHtml(block.id) : '<button type="button" id="bz-back" class="bz-back-btn">← Mapa</button>'}<span class="drawer-badge">${ns.escapeHtml(block.badge)}</span></div>
-        <div class="bz-head-right">
-          <div class="bz-tabs">
-            <button type="button" class="${activeTab === 'app' ? 'active' : ''}" data-bz-tab="app">${ns.escapeHtml(meta.drawerAppTabLabel || 'Adentro')} (${allFiles.app.length})</button>
-            <button type="button" class="${activeTab === 'infra' ? 'active' : ''}" data-bz-tab="infra">${ns.escapeHtml(meta.drawerInfraTabLabel || 'Infra')} (${allFiles.infra.length})</button>
-            ${hasOps ? `<button type="button" class="${isOps ? 'active' : ''}" data-bz-tab="ops">${opsLbl}</button>` : ''}
-          </div>
-          ${uiCfg && uiCfg.blockId === block.id ? '<button type="button" id="bz-open-ui" class="bz-ui-btn">Interfaz →</button>' : ''}
-          <button type="button" id="bz-sim" class="bz-mode-btn">Simulador</button>
-          <button type="button" id="bz-impact" class="bz-mode-btn">Impacto</button>
-          <button type="button" id="bz-prompt" class="bz-mode-btn">Prompt IA</button>
-          <button type="button" id="bz-to-drawer" class="bz-mode-btn">Panel</button>
-        </div>
-      </div>
-      ${renderConnBarHtml(incoming, outgoing)}
-      ${mainHtml}`;
+    zoomEl.innerHTML = isOps
+      ? `<div class="bz-ops-panel">${renderZoomSchemaHtml(allFiles.schema)}${renderBlockOpsHtml(block.id)}</div>`
+      : `<div id="bz-map-canvas" class="bz-map-canvas"><div class="bz-map-grid" style="--sub-cols:${activeLayout.cols};--sub-rows:${activeLayout.rows}">${files.map((item, i) => renderSubCardHtml(item, i, activeTab === 'app', files.length, block.id, activeLayout.pos[i])).join('')}</div><svg id="bz-map-arrows" class="bz-map-arrows"></svg></div>`;
 
-    document.getElementById('bz-back').addEventListener('click', () => { ns.state.selectedId = null; ns.state.blockTrail = []; ns.state.uiFocusSel = null; ns.renderApp(); });
-    zoomEl.querySelectorAll('[data-bz-crumb]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.bzCrumb); ns.state.blockTrail = ns.state.blockTrail.slice(0, i + 1); ns.state.selectedId = ns.state.blockTrail[i]; ns.renderApp(); }));
-    document.getElementById('bz-to-drawer').addEventListener('click', () => { ns.state.blockViewMode = 'drawer'; ns.renderApp(); });
-    document.getElementById('bz-sim').addEventListener('click', () => ns.openSimModal && ns.openSimModal());
-    document.getElementById('bz-impact').addEventListener('click', () => ns.startImpact && ns.startImpact(block.id));
-    document.getElementById('bz-prompt').addEventListener('click', () => ns.openPromptModal && ns.openPromptModal({ blockIds: [block.id] }));
-    const uiBtn = document.getElementById('bz-open-ui');
-    if (uiBtn && ns.openUiPreview) uiBtn.addEventListener('click', () => ns.openUiPreview('modal'));
-    zoomEl.querySelectorAll('[data-bz-tab]').forEach((b) => b.addEventListener('click', () => { ns.state.drawerTab = b.dataset.bzTab; renderBlockZoom(); if (ns.renderTourBar) ns.renderTourBar(); }));
-    zoomEl.querySelectorAll('[data-bz-jump]').forEach((b) => b.addEventListener('click', () => jumpToBlock(b.dataset.bzJump)));
     wireSubCardUi(zoomEl);
     updateBlockZoomStep();
     if (ns.observeSubMap) ns.observeSubMap(zoomEl.querySelector('#bz-map-canvas'), redrawSubMapArrows);
@@ -193,5 +183,5 @@ window.MapaArq = window.MapaArq || {};
     return true;
   }
 
-  Object.assign(ns, { parseFileInfo, renderSubCardHtml, wireSubCardUi, updateBlockZoomStep, redrawSubMapArrows, isBlockZoomActive: isZoomActive, renderBlockZoom });
+  Object.assign(ns, { parseFileInfo, renderSubCardHtml, wireSubCardUi, updateBlockZoomStep, redrawSubMapArrows, isBlockZoomActive: isZoomActive, renderBlockFlowBar, renderBlockZoom });
 })(window.MapaArq);

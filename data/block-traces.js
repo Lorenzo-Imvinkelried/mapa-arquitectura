@@ -24,10 +24,10 @@ window.MapaArq.BLOCK_TRACES = {
   'servicio-pedidos': {
     app: [
       { in: 'POST /api/pedidos (sin header)', op: 'genera X-Trace-Id (8 chars) en MDC', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/config/TraceFilter.java', line: 35, out: 'request + X-Trace-Id: a1b2c3d4' },
-      { in: '{ clienteId: 1, items: [{ prod: 1, cant: 2, $1500 }] }', op: '@Valid + PedidoMapper.toEntity()', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/controladores/PedidoControlador.java', line: 43, out: 'Pedido { clienteId: 1, total: 3000 }' },
-      { in: 'Pedido sin ID', op: 'valida cliente → estado=CREADO → save() → reserva stock', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/servicios/PedidoServicioImpl.java', line: 63, out: 'Pedido { id: 10, estado: CREADO } (201)' },
-      { in: 'clienteId = 1 + X-Trace-Id', op: 'GET :8080/api/clientes/1', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/clientes/ClienteClient.java', line: 41, out: '200 → true (si 404 corta con 404)' },
-      { in: '{ pedidoId: 10, productoId: 1, cant: 2 }', op: 'POST :8081/api/inventario/reservas', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/clientes/InventarioClient.java', line: 51, out: '201 ACTIVA (si 409/503 lanza y compensa)' },
+      { in: '{ clienteId: 1, items: [{ prod: 1, cant: 2, $1500 }] }', op: 'valida @Valid JSON y PedidoMapper.toEntity() lo convierte en entidad Pedido', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/controladores/PedidoControlador.java', line: 43, out: 'Entidad Pedido { clienteId: 1, total: 3000 }' },
+      { in: 'Entidad Pedido sin ID', op: 'valida cliente por HTTP → estado=CREADO → save() en pedidosdb → reserva stock', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/servicios/PedidoServicioImpl.java', line: 63, out: 'PedidoDTO { id: 10, estado: CREADO } (201)' },
+      { in: 'clienteId = 1 + X-Trace-Id', op: 'NO toca BD: hace GET HTTP a servicio-clientes (:8080/api/clientes/1)', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/clientes/ClienteClient.java', line: 41, out: 'boolean true (200 OK) o false si 404' },
+      { in: '{ pedidoId: 10, productoId: 1, cant: 2 }', op: 'NO toca BD: hace POST HTTP a servicio-inventario (:8081/api/inventario/reservas)', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/clientes/InventarioClient.java', line: 51, out: '201 ACTIVA (si 409/503 lanza y compensa)' },
       { in: 'StockInsuficiente / ServicioExterno', op: 'traduce excepción a status HTTP real', at: 'servicio-pedidos/src/main/java/com/fube/pedidos/excepciones/GlobalExceptionHandler.java', line: 32, out: '409 Conflict o 502/503 ErrorDetalleDTO' }
     ]
   },

@@ -20,10 +20,6 @@ window.MapaArq = window.MapaArq || {};
   }
 
   function cleanLbl(s) { return String(s || '').replace(/^\d+[a-z]?\s*·\s*/i, '').trim(); }
-  function shortPkt(s, pre) {
-    const t = cleanLbl(s), b = t.length > 23 ? `${t.slice(0, 22)}…` : (t || 'dato');
-    return pre ? `${pre} ${b}` : b;
-  }
   function orderKey(lbl, i) {
     const m = String(lbl || '').match(/^(\d+)([a-z])?\s*·/i);
     return m ? Number(m[1]) * 10 + (m[2] ? m[2].toLowerCase().charCodeAt(0) - 96 : 0) : 500 + i;
@@ -76,20 +72,21 @@ window.MapaArq = window.MapaArq || {};
     const steps = [{
       nodeIdx: rootIdx, edgeIdx: -1, dir: 'req', reverse: false, isErr: false, at: '', line: 0,
       title: `Inicio en ${nodes[rootIdx] ? nodes[rootIdx].label : 'origen'}`,
-      packet: shortPkt(flow.entry || flow.title, '→'),
+      packetTag: cleanLbl(flow.entry || flow.title),
+      packet: (flow.example && flow.example.in) || flow.entry || flow.title,
       inData: (flow.example && flow.example.in) || flow.entry || flow.title,
-      op: 'Listo para disparar — apretá → o Espacio (2da vez acelera el viaje)',
+      op: 'Listo: apretá → para ver el dato estático y → otra vez para dispararlo',
       outData: (flow.example && flow.example.out) || flow.summary || ''
     }];
 
     buildDfsRoundTrip(edges, rootIdx, (e, ei) => {
       const c = ns.getEdgeContract ? ns.getEdgeContract(e.id, flow) : null, tr = findTr(e.id, ei);
       const err = isErrFlow && /falla|409|503|libera|revierte/i.test(e.label);
+      const inVal = (c && c.request) || (tr && tr.in) || e.label;
       steps.push({
         nodeIdx: e.to, edgeIdx: ei, dir: 'req', reverse: false, isErr: err, at: (tr && tr.at) || '', line: (tr && tr.line) || 0,
         title: `${nodes[e.from].label} → ${nodes[e.to].label} (${cleanLbl(e.label)})`,
-        packet: shortPkt((c && c.endpoint) || e.label, '→'),
-        inData: (c && c.request) || (tr && tr.in) || e.label,
+        packetTag: cleanLbl((c && c.endpoint) || e.label), packet: inVal, inData: inVal,
         op: (tr && tr.op) || (c && c.endpoint) || (blocks[e.to] && blocks[e.to].summary) || '',
         outData: (c && c.response) || (tr && tr.out) || ''
       });
@@ -100,7 +97,7 @@ window.MapaArq = window.MapaArq || {};
       steps.push({
         nodeIdx: e.from, edgeIdx: ei, dir: 'res', reverse: true, isErr: err, at: (tr && tr.at) || '', line: (tr && tr.line) || 0,
         title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`,
-        packet: shortPkt(resp, '↩'), inData: resp,
+        packetTag: `${nodes[e.to].label} → ${nodes[e.from].label}`, packet: resp, inData: resp,
         op: `${nodes[e.from].label} recibe el resultado y continúa el flujo`,
         outData: e.from === rootIdx && flow.example ? flow.example.out : resp
       });
@@ -130,24 +127,25 @@ window.MapaArq = window.MapaArq || {};
       return { it, tr, at: (tr && tr.at) || p.fileName, line: (tr && tr.line) || it.line || 0, isErr: /exception|error|409|503/i.test(`${it.title} ${it.file}`) };
     };
     const m0 = metaOf(0);
+    const in0 = (m0.tr && m0.tr.in) || `Entrada a ${nodes[0].label}`;
     const steps = [{
       nodeIdx: 0, edgeIdx: -1, dir: 'req', reverse: false, isErr: false, at: m0.at, line: m0.line,
-      title: `Entrada en ${nodes[0].label}`, packet: shortPkt((m0.tr && m0.tr.in) || nodes[0].label, '→'),
-      inData: (m0.tr && m0.tr.in) || `Entrada a ${nodes[0].label}`, op: (m0.tr && m0.tr.op) || m0.it.desc || '', outData: (m0.tr && m0.tr.out) || m0.it.desc || ''
+      title: `Entrada en ${nodes[0].label}`, packetTag: nodes[0].label, packet: in0,
+      inData: in0, op: (m0.tr && m0.tr.op) || m0.it.desc || '', outData: (m0.tr && m0.tr.out) || m0.it.desc || ''
     }];
 
     buildDfsRoundTrip(edges, 0, (e, ei) => {
-      const m = metaOf(e.to);
+      const m = metaOf(e.to), inVal = (m.tr && m.tr.in) || e.label;
       steps.push({
         nodeIdx: e.to, edgeIdx: ei, dir: 'req', reverse: false, isErr: m.isErr, at: m.at, line: m.line,
-        title: `${nodes[e.from].label} → ${nodes[e.to].label}`, packet: shortPkt((m.tr && m.tr.in) || e.label, '→'),
-        inData: (m.tr && m.tr.in) || e.label, op: (m.tr && m.tr.op) || m.it.desc || '', outData: (m.tr && m.tr.out) || m.it.desc || ''
+        title: `${nodes[e.from].label} → ${nodes[e.to].label}`, packetTag: cleanLbl(e.label) || nodes[e.to].label, packet: inVal,
+        inData: inVal, op: (m.tr && m.tr.op) || m.it.desc || '', outData: (m.tr && m.tr.out) || m.it.desc || ''
       });
     }, (e, ei) => {
       const m = metaOf(e.to), resp = (m.tr && m.tr.out) || `Resultado de ${nodes[e.to].label}`;
       steps.push({
         nodeIdx: e.from, edgeIdx: ei, dir: 'res', reverse: true, isErr: m.isErr, at: m.at, line: m.line,
-        title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`, packet: shortPkt(resp, '↩'),
+        title: `${nodes[e.to].label} devuelve a ${nodes[e.from].label}`, packetTag: `${nodes[e.to].label} → ${nodes[e.from].label}`, packet: resp,
         inData: resp, op: `${nodes[e.from].label} integra la respuesta y sigue`, outData: resp
       });
     });
@@ -177,7 +175,7 @@ window.MapaArq = window.MapaArq || {};
       const icon = n.svg ? n.svg.replace('<svg ', '<svg x="-19" y="-15" width="38" height="30" ') : '';
       return `<g class="sim-node" data-sim-node="${i}" transform="translate(${n.x},${n.y})" style="--node-c:${ns.escapeHtml(n.color)}"><circle class="sim-ripple" r="32"/><circle class="sim-node-ring" r="32"/><g class="sim-node-icon">${icon}</g><circle class="sim-node-done" cx="23" cy="-23" r="5"/><text class="sim-node-title" y="48">${ns.escapeHtml(n.label)}</text><text class="sim-node-sub" y="61">${ns.escapeHtml(n.sub)}</text></g>`;
     }).join('');
-    return `${defs}<g>${edgesHtml}</g><g>${nodesHtml}</g><g id="sim-packet" class="sim-pkt hidden"></g>`;
+    return `${defs}<g>${edgesHtml}</g><g>${nodesHtml}</g>`;
   }
 
   Object.assign(ns, { buildFlowScenario, buildBlockScenario, buildSimSvgHtml });

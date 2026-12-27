@@ -1,25 +1,15 @@
-/* Nivel 2 como otro mapa general a pantalla completa (0 scroll, grilla fija + flechas SVG) */
+/* Nivel 2: sub-mapa con la misma grilla, tamaño de tarjetas y proporciones exactas que el Mapa General */
 .block-zoom.bz-fullmap {
   background: transparent;
   border: none;
   border-top: none;
   border-radius: 0;
   padding: 0;
-  gap: 8px;
+  gap: 0;
 }
 
-.bz-topstrip {
-  flex-shrink: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.flow-bar.has-block {
   border-left: 3px solid var(--svc-color, var(--accent));
-  border-radius: var(--r-md);
-  padding: 7px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .bz-crumb { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
@@ -36,41 +26,13 @@
 .bz-crumb-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-3); }
 .bz-crumb-btn.current { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent); cursor: default; }
 
-.bz-connbar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 5px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  font-size: 0.71rem;
-}
-.bz-conn-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
-.bz-conn-lbl { font-family: var(--mono); font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-.bz-conn-lbl.in { color: var(--ok); }
-.bz-conn-lbl.out { color: var(--accent); }
-.bz-jump-pill {
-  padding: 2px 8px;
-  font-size: 0.7rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-left: 2.5px solid var(--nb-c, var(--accent));
-  border-radius: var(--r-xs);
-  color: var(--text);
-}
-.bz-jump-pill:hover { border-color: var(--text); background: var(--surface-3); transform: translateY(-0.5px); }
-.bz-jump-pill span { color: var(--muted); font-weight: 500; font-size: 0.67rem; }
-
-/* Canvas del sub-mapa: idéntico a .diagram-canvas (100% pantalla, 0 scroll) */
+/* Canvas y grilla idénticos a .diagram-canvas y .diagram-grid (mismas celdas 4×3, gaps y tarjetas) */
 .bz-map-canvas {
   flex: 1;
   min-height: 0;
   position: relative;
   width: 100%;
+  height: 100%;
   background-color: var(--bg);
   background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -86,19 +48,11 @@
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(var(--sub-cols, 3), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--sub-rows, 2), minmax(0, 1fr));
-  column-gap: clamp(48px, 4.6vw, 84px);
-  row-gap: clamp(32px, 4.4vh, 54px);
+  grid-template-columns: repeat(var(--sub-cols, 4), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--sub-rows, 3), minmax(0, 1fr));
+  column-gap: clamp(54px, 5vw, 88px);
+  row-gap: clamp(32px, 4.4vh, 56px);
   align-items: stretch;
-}
-.bz-map-grid.single-row {
-  grid-template-rows: minmax(170px, 240px);
-  align-content: center;
-}
-.bz-map-grid.single-col {
-  max-width: 440px;
-  margin: 0 auto;
 }
 
 .bz-map-arrows {
@@ -115,19 +69,19 @@
   position: relative;
   z-index: 2;
   height: 100%;
-  padding: clamp(9px, 1.1vh, 13px) clamp(11px, 1vw, 14px);
-  gap: 5px;
+  padding: clamp(10px, 1.2vh, 14px) clamp(12px, 1.1vw, 15px);
+  gap: 6px;
   overflow: hidden;
   justify-content: space-between;
 }
-.bz-map-canvas .sb-file { font-size: 0.67rem; }
-.bz-map-canvas .sb-title { font-size: clamp(0.84rem, 1vw, 0.96rem); }
-.bz-map-canvas .sb-syms { max-height: 44px; overflow: hidden; }
+.bz-map-canvas .sb-file { font-size: 0.66rem; }
+.bz-map-canvas .sb-title { font-size: clamp(0.92rem, 1.1vw, 1.04rem); letter-spacing: -0.02em; line-height: 1.18; }
+.bz-map-canvas .sb-syms { max-height: 40px; overflow: hidden; }
 .bz-map-canvas .sb-desc {
-  font-size: clamp(0.71rem, 0.82vw, 0.77rem);
+  font-size: clamp(0.74rem, 0.86vw, 0.81rem);
   line-height: 1.38;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -160,7 +114,7 @@
   gap: 14px;
 }
 
-body.has-ui-split .bz-map-grid { column-gap: 30px; row-gap: 28px; }
+body.has-ui-split .bz-map-grid { column-gap: 32px; row-gap: 28px; }
 @media (max-width: 960px) {
   .bz-map-canvas { overflow-y: auto; }
   .bz-map-grid { grid-template-columns: 1fr !important; grid-template-rows: auto !important; height: auto; row-gap: 10px; }
